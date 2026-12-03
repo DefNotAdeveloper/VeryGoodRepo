@@ -323,7 +323,7 @@
 		text-decoration: none;
 		font-size: 0.9rem;
 		padding: 0.35rem 0.75rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(var(--accent-rgb), 0.35);
 		background: rgba(var(--accent-rgb), 0.12);
 	}
@@ -373,7 +373,7 @@
 		align-items: center;
 		gap: 1.2rem;
 		padding: 1.4rem 1.6rem;
-		border-radius: 24px;
+		border-radius: calc(24px * var(--sq, 1));
 		border: 2px solid rgba(var(--accent-rgb), 0.35);
 		background:
 			radial-gradient(120% 90% at 50% 0%, rgba(var(--accent-rgb), 0.14), transparent 60%),
@@ -384,6 +384,14 @@
 		transition:
 			border-color 0.3s,
 			box-shadow 0.3s;
+	}
+	/* three reels, the lever and the padding have to fit a phone's width */
+	@media (max-width: 700px) {
+		.machine {
+			--cell: min(158px, calc((100vw - 8.6rem) / 3));
+			gap: 0.6rem;
+			padding: 0.8rem;
+		}
 	}
 	.machine.won {
 		border-color: var(--wc);
@@ -396,7 +404,7 @@
 		display: flex;
 		gap: 0.5rem;
 		padding: 0.5rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: #0b0c11;
 		box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
 	}
@@ -404,7 +412,7 @@
 		width: var(--cell);
 		height: var(--cell);
 		overflow: hidden;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		background: linear-gradient(180deg, #1a1b22, #101116);
 	}
 	/* a touch of motion blur only while it is actually moving */
@@ -473,7 +481,7 @@
 		width: 8px;
 		height: 100%;
 		transform: translateX(-50%);
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		background: linear-gradient(90deg, #6c7280, #aab2c0, #6c7280);
 		transform-origin: bottom center;
 		transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
@@ -485,7 +493,7 @@
 		width: 26px;
 		height: 26px;
 		border-radius: 50%;
-		transform: translate(-50%, -30%);
+		corner-shape: round;		transform: translate(-50%, -30%);
 		background: radial-gradient(circle at 35% 30%, #ff8f88, #d2413a 60%, #8e2621);
 		box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
 		transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
@@ -554,7 +562,7 @@
 		gap: 0.6rem;
 		padding: 0.8rem 2.4rem;
 		border: 0;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		background: var(--accent);
 		color: var(--on-accent);
 		font-size: 1.05rem;
@@ -570,7 +578,7 @@
 	}
 	kbd {
 		padding: 0.05rem 0.4rem;
-		border-radius: 5px;
+		border-radius: calc(5px * var(--sq, 1));
 		background: rgba(0, 0, 0, 0.25);
 		font-family: inherit;
 		font-size: 0.66rem;
@@ -590,7 +598,7 @@
 		top: -6vh;
 		width: 9px;
 		height: 14px;
-		border-radius: 2px;
+		border-radius: calc(2px * var(--sq, 1));
 		animation-name: drop;
 		animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
 		animation-fill-mode: forwards;

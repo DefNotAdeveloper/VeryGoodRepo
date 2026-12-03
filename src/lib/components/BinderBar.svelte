@@ -49,7 +49,7 @@
 	.bar button,
 	.bar select {
 		padding: 0.5rem 0.8rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: #d8d2f0;
@@ -74,5 +74,19 @@
 	option {
 		background: #1a1b22;
 		color: #fff;
+	}
+	@media (max-width: 700px) {
+		.bar {
+			flex-wrap: nowrap;
+			gap: 0.4rem;
+		}
+		.bar button,
+		.bar select {
+			flex: none;
+			white-space: nowrap;
+		}
+		.bar select {
+			max-width: 150px;
+		}
 	}
 </style>

@@ -407,7 +407,7 @@
 	.blocktip {
 		margin: 0;
 		padding: 0.5rem 0.9rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		background: rgba(0, 0, 0, 0.6);
 		color: #ece9f7;
 		font-size: 0.9rem;
@@ -453,7 +453,7 @@
 		align-items: center;
 		gap: 0.9rem;
 		padding: 1.6rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -470,7 +470,7 @@
 		display: grid;
 		place-items: center;
 		padding: 0.9rem 1.4rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: radial-gradient(circle at 50% 42%, #dcecff, #8fbde8 58%, #5b8fc4);
 		box-shadow: inset 0 0 26px rgba(20, 50, 90, 0.35);
 		transition: background 0.45s ease;
@@ -508,7 +508,7 @@
 	}
 	.opt {
 		padding: 0.55rem 0.6rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(255, 255, 255, 0.05);
 		color: #ece9f7;
@@ -549,7 +549,7 @@
 	.qnext,
 	.qdone {
 		padding: 0.5rem 1.3rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		font-size: 0.88rem;
 		font-weight: 700;
 		cursor: pointer;
@@ -576,7 +576,7 @@
 		height: 30px;
 		border: 0;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.1);
+		corner-shape: round;		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		font-size: 1.2rem;
 		line-height: 1;
@@ -666,7 +666,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.7rem 1.1rem 0.7rem 0.8rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		background: linear-gradient(150deg, #2a2b36, #17181f);
 		border: 1px solid rgba(240, 200, 90, 0.5);
 		box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);

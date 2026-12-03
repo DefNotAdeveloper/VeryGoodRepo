@@ -12,14 +12,39 @@
 	box-sizing: border-box;
 }
 
+/* Squircle corners. Browsers without corner-shape (Safari, Firefox) simply
+   keep the ordinary round corner at the original radius, because --sq stays 1.
+   A squircle of the same radius reads much squarer than an arc, so wherever
+   the shape is supported the radius is scaled up to keep the same roundness.
+   Real circles opt out with corner-shape: round next to their 50%. */
+:root {
+	--sq: 1;
+}
+@supports (corner-shape: squircle) {
+	:root {
+		--sq: 1.8;
+	}
+	*,
+	*::before,
+	*::after {
+		corner-shape: squircle;
+	}
+}
+
 html,
 body {
 	margin: 0;
 	padding: 0;
 }
 
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
 body {
 	min-height: 100vh;
+	min-height: 100dvh;
+	-webkit-tap-highlight-color: transparent;
 	background:
 		radial-gradient(1000px 680px at 50% 2%, rgba(var(--accent-rgb), 0.1), transparent 55%),
 		linear-gradient(160deg, #2c2f3a 0%, #1e2029 100%);
@@ -95,6 +120,25 @@ textarea {
 
 button {
 	font-family: inherit;
+}
+
+/* no 300 ms double-tap-zoom wait on anything tappable */
+button,
+a,
+label,
+select,
+summary,
+[role='button'] {
+	touch-action: manipulation;
+}
+
+/* iOS zooms the whole page into any field whose text is under 16px */
+@media (hover: none) and (pointer: coarse) {
+	input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+	select,
+	textarea {
+		font-size: 16px !important;
+	}
 }
 
 img {

@@ -60,6 +60,12 @@
 	<button class="nav" onclick={() => store.nextOrAdd()} aria-label="Next page (adds one at the end)"
 		>›</button
 	>
+
+	<p class="touchhint">
+		{store.picked
+			? 'Tap a pocket to move it there. Tap the card again to zoom in.'
+			: 'Tap a card to pick it up.'}
+	</p>
 </div>
 
 <style>
@@ -81,7 +87,7 @@
 		/* height-driven: fill the viewport height, capped by available width -> as big as fits with no scroll */
 		max-width: min(100%, max(300px, calc((100dvh - 150px) * 1.5 + 76px)));
 		padding: 1.5rem;
-		border-radius: 24px;
+		border-radius: calc(24px * var(--sq, 1));
 		background:
 			linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 20%),
 			var(--b-inside, linear-gradient(160deg, #121319, #0a0b0e));
@@ -118,7 +124,7 @@
 			rgba(255, 255, 255, 0.25) 0 7px,
 			transparent 7px 26px
 		);
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		opacity: 0.5;
 		pointer-events: none;
 	}
@@ -153,7 +159,7 @@
 		height: 44px;
 		display: grid;
 		place-items: center;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: radial-gradient(circle at 50% 45%, #100a24, #06040f 70%);
 		text-decoration: none;
@@ -169,7 +175,7 @@
 		align-self: stretch;
 		width: 56px;
 		border: 1px solid rgba(255, 255, 255, 0.1);
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		font-size: 2rem;
 		line-height: 1;
 		color: #fff;
@@ -186,5 +192,71 @@
 	.nav:disabled {
 		opacity: 0.25;
 		cursor: default;
+	}
+
+	/* only where there is no mouse to drag with */
+	.touchhint {
+		display: none;
+		flex-basis: 100%;
+		margin: 0;
+		text-align: center;
+		font-size: 0.78rem;
+		color: #9a96b4;
+	}
+	@media (hover: none) {
+		.binder {
+			flex-wrap: wrap;
+		}
+		.touchhint {
+			display: block;
+		}
+	}
+
+	/* Phone: the page takes the full width and the arrows move underneath it,
+	   instead of two tall bars squeezing it from both sides. */
+	@media (max-width: 700px) {
+		.binder {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			grid-template-areas:
+				'page page'
+				'side next'
+				'hint hint';
+			gap: 0.5rem;
+		}
+		.spread,
+		.spread.single {
+			grid-area: page;
+			max-width: min(100%, max(220px, calc((100dvh - 250px) * 0.75 + 20px)));
+			width: 100%;
+			margin: 0 auto;
+			gap: 0.6rem;
+			padding: 0.6rem;
+			box-shadow:
+				0 18px 40px rgba(0, 0, 0, 0.5),
+				inset 0 1px 0 rgba(255, 255, 255, 0.08);
+		}
+		.side {
+			grid-area: side;
+			flex-direction: row;
+			width: auto;
+			gap: 0.4rem;
+		}
+		.skybtn {
+			width: 46px;
+			height: 46px;
+		}
+		.side .nav,
+		.binder > .nav {
+			height: 46px;
+			font-size: 1.6rem;
+		}
+		.binder > .nav {
+			grid-area: next;
+			width: auto;
+		}
+		.touchhint {
+			grid-area: hint;
+		}
 	}
 </style>

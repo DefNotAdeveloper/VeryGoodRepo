@@ -95,7 +95,7 @@
 		align-items: center;
 		gap: 1rem;
 		padding: 1.5rem 2.5rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -157,7 +157,7 @@
 	.holo-btn {
 		margin-top: 0.9rem;
 		padding: 0.5rem 1rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: #d8d2f0;
@@ -180,7 +180,7 @@
 		height: 32px;
 		border: 0;
 		border-radius: 50%;
-		font-size: 1.3rem;
+		corner-shape: round;		font-size: 1.3rem;
 		line-height: 1;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.1);

@@ -509,7 +509,7 @@
 	}
 	.btn {
 		padding: 0.42rem 0.8rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.05);
 		color: #cfc9ea;
@@ -606,7 +606,7 @@
 		flex: 1;
 		max-width: 420px;
 		padding: 0.6rem 0.9rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: inherit;
@@ -637,7 +637,7 @@
 		justify-items: center;
 		text-align: center;
 		padding: 0.7rem 0.7rem 0.75rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid color-mix(in srgb, var(--e) 26%, transparent);
 		background:
 			radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--e) 16%, transparent), transparent 70%),
@@ -697,7 +697,7 @@
 		max-width: 100%;
 		margin: 0.9rem auto 0;
 		padding: 0.8rem 1.3rem 0.9rem;
-		border-radius: 20px;
+		border-radius: calc(20px * var(--sq, 1));
 		border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, 0.08));
 		background:
 			radial-gradient(
@@ -814,7 +814,7 @@
 		width: 42px;
 		height: 42px;
 		border-radius: 50%;
-		border: 3px solid rgba(255, 255, 255, 0.12);
+		corner-shape: round;		border: 3px solid rgba(255, 255, 255, 0.12);
 		border-top-color: #ffb45f;
 		animation: spin 0.9s linear infinite;
 	}
@@ -1029,7 +1029,7 @@
 		inset: 0;
 		padding: 0;
 		border: 0;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		background: transparent;
 		overflow: visible;
 		transform: translate(calc(var(--d) * 9px), calc(var(--d) * 5px))
@@ -1086,7 +1086,7 @@
 		content: '';
 		position: absolute;
 		inset: -3px;
-		border-radius: 15px;
+		border-radius: calc(15px * var(--sq, 1));
 		box-shadow:
 			0 0 0 2px var(--c),
 			0 0 30px color-mix(in srgb, var(--c) 70%, transparent);
@@ -1101,7 +1101,7 @@
 		inset: -18%;
 		z-index: 0;
 		border-radius: 50%;
-		background: radial-gradient(circle, var(--c), transparent 62%);
+		corner-shape: round;		background: radial-gradient(circle, var(--c), transparent 62%);
 		opacity: 0.3;
 		pointer-events: none;
 		animation: pulse 1.6s ease-in-out infinite;
@@ -1135,7 +1135,7 @@
 	.cell {
 		position: relative;
 		padding: 0;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.03);
 		color: inherit;
@@ -1239,7 +1239,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.18);
+		corner-shape: round;		border: 1px solid rgba(255, 255, 255, 0.18);
 		background: #14102a;
 		color: #fff;
 		cursor: pointer;

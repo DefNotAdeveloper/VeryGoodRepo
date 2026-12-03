@@ -101,7 +101,7 @@
 		flex-direction: column;
 		gap: 1rem;
 		padding: 1.75rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
 		color: #ece9f7;
@@ -137,7 +137,7 @@
 		width: 22px;
 		height: 22px;
 		border: 0;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		cursor: pointer;
@@ -149,7 +149,7 @@
 	}
 	.field input[type='text'] {
 		padding: 0.6rem 0.7rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -168,7 +168,7 @@
 		flex: 1;
 		text-align: center;
 		padding: 0.6rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -178,7 +178,7 @@
 		width: 40px;
 		height: 40px;
 		border: 0;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		font-size: 1.3rem;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.08);
@@ -198,13 +198,13 @@
 		height: 32px;
 		padding: 0;
 		border: 1px solid rgba(255, 255, 255, 0.15);
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		background: none;
 		cursor: pointer;
 	}
 	.creset {
 		padding: 0.4rem 0.7rem;
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(255, 255, 255, 0.06);
 		color: #d8d2f0;
@@ -222,7 +222,7 @@
 		height: 32px;
 		border: 0;
 		border-radius: 50%;
-		font-size: 1.3rem;
+		corner-shape: round;		font-size: 1.3rem;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.1);
 		cursor: pointer;

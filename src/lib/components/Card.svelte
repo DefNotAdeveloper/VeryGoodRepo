@@ -91,6 +91,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 6% / 4%;
+		corner-shape: round;
 		overflow: hidden;
 		transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 		transform-style: preserve-3d;

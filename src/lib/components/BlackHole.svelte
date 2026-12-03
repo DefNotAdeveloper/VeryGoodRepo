@@ -25,7 +25,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 50%;
-	}
+		corner-shape: round;	}
 
 	.halo {
 		background: radial-gradient(
@@ -42,7 +42,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 50%;
-		background: conic-gradient(
+		corner-shape: round;		background: conic-gradient(
 			from 90deg,
 			#ffb347,
 			#fff6e0,
@@ -83,7 +83,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 50%;
-		background: conic-gradient(
+		corner-shape: round;		background: conic-gradient(
 			from 0deg,
 			#ff7a00,
 			#fff3d6,

@@ -498,7 +498,7 @@
 	}
 	.btn {
 		padding: 0.42rem 0.8rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.05);
 		color: #cfc9ea;
@@ -538,7 +538,7 @@
 		display: grid;
 		gap: 0.1rem;
 		padding: 0.55rem 0.95rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.035);
 		min-width: 86px;
@@ -567,7 +567,7 @@
 		gap: 0.9rem;
 		margin-top: 0.8rem;
 		padding: 0.6rem 1rem 0.6rem 0.6rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
 		background:
 			radial-gradient(90% 120% at 0% 50%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
@@ -575,7 +575,7 @@
 	}
 	.trophy img {
 		width: 46px;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 	}
 	.tlabel {
 		display: block;
@@ -611,7 +611,7 @@
 	.search,
 	select {
 		padding: 0.55rem 0.85rem;
-		border-radius: 11px;
+		border-radius: calc(11px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: inherit;
@@ -626,7 +626,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		corner-shape: round;		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.05);
 		color: #cfc9ea;
 		cursor: pointer;
@@ -681,7 +681,7 @@
 		justify-items: center;
 		gap: 0.2rem;
 		padding: 0.8rem 0.7rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.035);
 		color: inherit;
@@ -814,7 +814,7 @@
 	}
 	.sbest img {
 		width: 20px;
-		border-radius: 3px;
+		border-radius: calc(3px * var(--sq, 1));
 		flex: none;
 	}
 	.sbest i {
@@ -842,7 +842,7 @@
 		align-items: center;
 		gap: 0.9rem;
 		padding: 0.6rem 0.9rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.035);
 		color: inherit;
@@ -918,7 +918,7 @@
 	}
 	.pbest img {
 		width: 24px;
-		border-radius: 4px;
+		border-radius: calc(4px * var(--sq, 1));
 	}
 	.pbest i {
 		font-style: normal;
@@ -953,7 +953,7 @@
 	.cell {
 		position: relative;
 		padding: 0;
-		border-radius: 13px;
+		border-radius: calc(13px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.03);
 		color: inherit;
@@ -1110,7 +1110,7 @@
 		display: grid;
 		gap: 0.28rem;
 		padding: 0.9rem 1rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(9, 6, 22, 0.7);
 	}
@@ -1135,7 +1135,7 @@
 		width: 2rem;
 		height: 2rem;
 		border-radius: 50%;
-		border: 1px solid rgba(255, 255, 255, 0.18);
+		corner-shape: round;		border: 1px solid rgba(255, 255, 255, 0.18);
 		background: #14102a;
 		color: #fff;
 		cursor: pointer;

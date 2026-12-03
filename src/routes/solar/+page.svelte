@@ -366,7 +366,7 @@
 	.back {
 		display: inline-block;
 		padding: 0.4rem 0.75rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: #cfc9ea;
@@ -426,7 +426,7 @@
 
 	.orrery {
 		padding: 0.6rem;
-		border-radius: 18px;
+		border-radius: calc(18px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		box-shadow:
 			0 18px 46px rgba(0, 0, 0, 0.45),
@@ -506,7 +506,7 @@
 
 	.detail {
 		padding: 1.1rem 1.2rem 1.2rem;
-		border-radius: 18px;
+		border-radius: calc(18px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background:
 			radial-gradient(110% 70% at 0% 0%, rgba(150, 110, 255, 0.14), transparent 62%),
@@ -556,7 +556,7 @@
 		align-items: stretch;
 	}
 	.side {
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
 		color: #cfc9ea;
@@ -579,7 +579,7 @@
 	.cbody {
 		min-width: 0;
 		padding: 0.85rem 1rem 0.9rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		background:
 			radial-gradient(120% 80% at 0% 0%, rgba(140, 110, 240, 0.12), transparent 60%),
@@ -642,7 +642,7 @@
 		gap: 0.7rem;
 	}
 	.cat {
-		border-radius: 18px;
+		border-radius: calc(18px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background:
 			radial-gradient(120% 100% at 0% 0%, rgba(140, 110, 240, 0.1), transparent 58%),
@@ -719,7 +719,7 @@
 	.tile {
 		position: relative;
 		padding: 0;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(0, 0, 0, 0.35);
 		overflow: hidden;
@@ -752,7 +752,7 @@
 	.objpanel {
 		margin-top: 0.9rem;
 		padding: 1rem 1.1rem 1.1rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		background: rgba(10, 6, 22, 0.55);
 	}

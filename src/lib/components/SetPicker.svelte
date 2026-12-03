@@ -92,7 +92,7 @@
 		justify-content: space-between;
 		gap: 0.4rem;
 		padding: 0.55rem 0.65rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -123,7 +123,7 @@
 	.clear-set {
 		flex: none;
 		width: 34px;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(255, 255, 255, 0.06);
 		color: #fff;
@@ -143,7 +143,7 @@
 		flex-direction: column;
 		gap: 0.4rem;
 		padding: 0.5rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: #1b1c23;
 		box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
@@ -154,7 +154,7 @@
 	.s {
 		width: 100%;
 		padding: 0.5rem 2rem 0.5rem 0.6rem;
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(0, 0, 0, 0.3);
 		color: #fff;
@@ -172,7 +172,7 @@
 		width: 20px;
 		height: 20px;
 		border: 0;
-		border-radius: 5px;
+		border-radius: calc(5px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		cursor: pointer;
@@ -191,7 +191,7 @@
 	.opt {
 		padding: 0.45rem 0.55rem;
 		border: 0;
-		border-radius: 7px;
+		border-radius: calc(7px * var(--sq, 1));
 		background: none;
 		color: #d8d2f0;
 		cursor: pointer;

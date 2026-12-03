@@ -534,7 +534,7 @@
 		gap: 0.02rem;
 		padding: 0.25rem 0.75rem;
 		min-width: 94px;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 2px solid var(--line);
 		border-bottom-width: 4px;
 		background: var(--card);
@@ -604,12 +604,46 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
+	/* Phone: back button and trainer share the first row, the gauges get a
+	   row of their own in three equal columns instead of pushing the name
+	   off the right edge. */
+	@media (max-width: 700px) {
+		.pcwrap {
+			padding-top: calc(0.5rem + env(safe-area-inset-top));
+			padding-bottom: calc(1.6rem + env(safe-area-inset-bottom));
+		}
+		.hud {
+			justify-content: space-between;
+			gap: 0.4rem;
+		}
+		.gauges {
+			order: 3;
+			flex: none;
+			width: 100%;
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 0.3rem;
+		}
+		.gauge {
+			min-width: 0;
+			padding: 0.2rem 0.5rem;
+		}
+		.gauge b {
+			font-size: 0.9rem;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.screen {
+			height: clamp(420px, 54dvh, 560px);
+		}
+	}
 
 	.arena {
 		display: grid;
 		gap: 0.5rem;
 		padding: 0.6rem;
-		border-radius: 20px;
+		border-radius: calc(20px * var(--sq, 1));
 		border: 3px solid var(--line);
 		border-bottom-width: 6px;
 		background: var(--cream);
@@ -626,7 +660,7 @@
 		gap: 0.45rem;
 		height: clamp(520px, 64vh, 640px);
 		padding: 0.7rem;
-		border-radius: 13px;
+		border-radius: calc(13px * var(--sq, 1));
 		border: 3px solid var(--line);
 		overflow: hidden;
 		isolation: isolate;
@@ -655,7 +689,7 @@
 		width: var(--orbSize);
 		height: var(--orbSize);
 		border-radius: 50%;
-		background: var(--orb);
+		corner-shape: round;		background: var(--orb);
 		box-shadow: 0 0 70px 26px var(--glow);
 		opacity: 0.92;
 	}
@@ -763,14 +797,14 @@
 		align-items: center;
 		gap: 0.6rem;
 		padding: 0.3rem 0.45rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 2px solid var(--line);
 		background: rgba(253, 250, 242, 0.94);
 	}
 	.navb {
 		width: 1.8rem;
 		height: 1.8rem;
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		border: 2px solid var(--line);
 		background: var(--card);
 		color: var(--ink);
@@ -820,7 +854,7 @@
 	.killdots b {
 		width: 13px;
 		height: 5px;
-		border-radius: 2px;
+		border-radius: calc(2px * var(--sq, 1));
 		border: 1px solid var(--line);
 		background: #fff;
 	}
@@ -875,7 +909,7 @@
 		width: 40%;
 		height: 7%;
 		border-radius: 50%;
-		background: rgba(0, 0, 0, 0.35);
+		corner-shape: round;		background: rgba(0, 0, 0, 0.35);
 		filter: blur(5px);
 		pointer-events: none;
 	}
@@ -1026,7 +1060,7 @@
 		gap: 0.35rem;
 		align-content: start;
 		padding: 0.5rem;
-		border-radius: 20px;
+		border-radius: calc(20px * var(--sq, 1));
 		border: 3px solid var(--line);
 		border-bottom-width: 6px;
 		background: var(--cream);
@@ -1039,7 +1073,7 @@
 		z-index: 2;
 		padding: 4px;
 		margin: -0.5rem -0.5rem 0.2rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		background: var(--red);
 	}
 	.tabbar button {
@@ -1051,7 +1085,7 @@
 		gap: 0.2rem;
 		padding: 0.4rem 0.15rem;
 		border: 2px solid transparent;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.22);
 		color: #fff;
 		font-size: 0.72rem;
@@ -1146,7 +1180,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.35rem 0.6rem 0.35rem 0.35rem;
-		border-radius: 13px;
+		border-radius: calc(13px * var(--sq, 1));
 		border: 2px solid var(--line);
 		border-left-width: 7px;
 		border-left-color: var(--t, var(--blue));
@@ -1213,7 +1247,7 @@
 		font-style: normal;
 		margin-left: 0.3rem;
 		padding: 0.02rem 0.32rem;
-		border-radius: 5px;
+		border-radius: calc(5px * var(--sq, 1));
 		background: #2f9c46;
 		color: #fff;
 		font-size: 0.66rem;
@@ -1247,7 +1281,7 @@
 		display: grid;
 		gap: 0.35rem;
 		padding: 0.7rem;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		border: 2px solid #8e24aa;
 		background: #f9effc;
 	}
@@ -1307,7 +1341,7 @@
 		aspect-ratio: 1;
 		display: grid;
 		place-items: center;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		border: 2px solid #d4dee7;
 		background: #eef4f9;
 	}
@@ -1355,7 +1389,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.4rem 0.6rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 2px solid var(--line);
 		background: var(--card);
 	}
@@ -1419,7 +1453,7 @@
 		text-align: center;
 		width: min(420px, 92vw);
 		padding: 1.3rem;
-		border-radius: 20px;
+		border-radius: calc(20px * var(--sq, 1));
 		border: 3px solid var(--line);
 		border-bottom-width: 6px;
 		background: var(--cream);

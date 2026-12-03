@@ -40,15 +40,24 @@
 
 	let gamesOpen = $state(false);
 	let gamesTimer: ReturnType<typeof setTimeout>;
+	let gamesEl = $state<HTMLDivElement>();
 
 	// a small delay on leave, so cutting the corner does not close it
-	function gamesEnter() {
+	// Mouse only. A finger fires an emulated mouseenter right before its click,
+	// which opened the menu and then let the click toggle it shut again.
+	function gamesEnter(e: PointerEvent) {
+		if (e.pointerType !== 'mouse') return;
 		clearTimeout(gamesTimer);
 		gamesOpen = true;
 	}
-	function gamesLeave() {
+	function gamesLeave(e: PointerEvent) {
+		if (e.pointerType !== 'mouse') return;
 		clearTimeout(gamesTimer);
 		gamesTimer = setTimeout(() => (gamesOpen = false), 160);
+	}
+	// there is no "leave" on a touch screen, so a tap anywhere else closes it
+	function gamesOutside(e: PointerEvent) {
+		if (gamesOpen && gamesEl && !gamesEl.contains(e.target as Node)) gamesOpen = false;
 	}
 	function runGame(g: (typeof GAMES)[number]) {
 		gamesOpen = false;
@@ -72,6 +81,8 @@
 	let prompt = $state<{ mode: 'new' | 'name' } | null>(null);
 
 	onMount(() => {
+		// two pages side by side leave pockets the size of a thumbnail on a phone
+		if (matchMedia('(max-width: 700px)').matches) store.view = 'single';
 		cloud.init();
 		buddies.init();
 	});
@@ -103,7 +114,10 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (gamesOpen = false)} />
+<svelte:window
+	onkeydown={(e) => e.key === 'Escape' && (gamesOpen = false)}
+	onpointerdown={gamesOutside}
+/>
 
 <svelte:head>
 	<title>Pokémon Binder</title>
@@ -169,7 +183,7 @@
 				<button class="holo" onclick={() => (achievements = true)} title="Achievements">🏆</button>
 				
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
-				<div class="games" onmouseenter={gamesEnter} onmouseleave={gamesLeave}>
+				<div class="games" bind:this={gamesEl} onpointerenter={gamesEnter} onpointerleave={gamesLeave}>
 					<button
 						class="holo game"
 						class:on={gamesOpen}
@@ -362,7 +376,7 @@
 	.trim {
 		width: 34px;
 		height: 34px;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(var(--accent-rgb), 0.35);
 		background: rgba(var(--accent-rgb), 0.12);
 		color: #d1f6ef;
@@ -409,7 +423,7 @@
 	}
 	.holo {
 		padding: 0.5rem 0.9rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: #d8d2f0;
@@ -453,7 +467,7 @@
 		flex-direction: column;
 		gap: 0.15rem;
 		padding: 0.35rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: #1b1c23;
 		box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
@@ -474,7 +488,7 @@
 		width: 100%;
 		padding: 0.5rem 0.65rem;
 		border: 0;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		background: none;
 		color: #d8d2f0;
 		font-size: 0.86rem;
@@ -498,7 +512,7 @@
 	}
 	.edit {
 		padding: 0.5rem 0.9rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(var(--accent-rgb), 0.35);
 		background: rgba(var(--accent-rgb), 0.12);
 		color: #d1f6ef;
@@ -513,13 +527,13 @@
 		display: flex;
 		gap: 4px;
 		padding: 3px;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.05);
 		border: 1px solid rgba(255, 255, 255, 0.08);
 	}
 	.views button {
 		padding: 0.4rem 0.8rem;
-		border-radius: 7px;
+		border-radius: calc(7px * var(--sq, 1));
 		border: 0;
 		background: transparent;
 		color: #b9b3d4;
@@ -579,6 +593,80 @@
 		}
 		.sidebar {
 			position: static;
+		}
+	}
+
+	/* Phone: the bar becomes two rows that scroll sideways instead of wrapping
+	   into five, and the page switch goes away because the binder is always
+	   one page here. */
+	@media (max-width: 700px) {
+		.topbar {
+			background: rgba(14, 15, 20, 0.97);
+			backdrop-filter: none;
+		}
+		.topbar-inner {
+			display: grid;
+			gap: 0.35rem;
+			padding: 0.4rem 0 0.45rem;
+			padding-top: calc(0.4rem + env(safe-area-inset-top));
+		}
+		.left,
+		.menu {
+			flex-wrap: nowrap;
+			gap: 0.4rem;
+			min-width: 0;
+			padding: 0 0.6rem;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.left::-webkit-scrollbar,
+		.menu::-webkit-scrollbar {
+			display: none;
+		}
+		.left > :global(*),
+		.menu > * {
+			flex: none;
+		}
+		.views {
+			display: none;
+		}
+		/* the page counter leads, otherwise it sits off-screen behind Share */
+		.count {
+			order: -1;
+		}
+		.save {
+			order: 9;
+		}
+		.holo,
+		.edit {
+			padding: 0.5rem 0.75rem;
+		}
+		.games {
+			position: static;
+		}
+		/* a sheet from the bottom edge, where the thumb already is */
+		.gmenu {
+			position: fixed;
+			top: auto;
+			left: 0.6rem;
+			right: 0.6rem;
+			bottom: calc(0.6rem + env(safe-area-inset-bottom));
+			z-index: 70;
+			padding: 0.5rem;
+		}
+		.gmenu::before {
+			display: none;
+		}
+		.gitem {
+			padding: 0.8rem 0.75rem;
+			font-size: 0.95rem;
+		}
+		.app {
+			gap: 1rem;
+			padding: 0.6rem 0.6rem calc(5.5rem + env(safe-area-inset-bottom));
+		}
+		.stage::before {
+			display: none;
 		}
 	}
 </style>

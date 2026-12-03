@@ -144,7 +144,7 @@
 		flex-direction: column;
 		gap: 0.8rem;
 		padding: 1.2rem;
-		border-radius: 18px;
+		border-radius: calc(18px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.05);
 		backdrop-filter: blur(22px);
 		-webkit-backdrop-filter: blur(22px);
@@ -164,7 +164,7 @@
 	.search {
 		width: 100%;
 		padding: 0.6rem 2.1rem 0.6rem 0.75rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -182,7 +182,7 @@
 		width: 22px;
 		height: 22px;
 		border: 0;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		cursor: pointer;
@@ -224,7 +224,7 @@
 	.thumb {
 		display: block;
 		aspect-ratio: 63 / 88;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		overflow: hidden;
 		background: rgba(255, 255, 255, 0.05);
 	}
@@ -271,7 +271,7 @@
 		flex: 1;
 		text-align: center;
 		padding: 0.55rem 0.6rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(255, 255, 255, 0.06);
 		color: #fff;

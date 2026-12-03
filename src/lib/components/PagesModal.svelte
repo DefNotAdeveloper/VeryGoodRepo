@@ -48,6 +48,23 @@
 		onClose();
 	}
 
+	// A finger cannot drag a page onto another. On touch the first tap picks a
+	// page, a tap on a different one swaps the two, a second tap on the same
+	// one jumps there as a click does with a mouse.
+	const touch = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+	let pickedPage = $state<number | null>(null);
+
+	function tapPage(i: number) {
+		if (!touch) return jump(i);
+		if (confirming !== null) return;
+		if (pickedPage === null) pickedPage = i;
+		else if (pickedPage === i) jump(i);
+		else {
+			store.swapPages(pickedPage, i);
+			pickedPage = null;
+		}
+	}
+
 	function askDelete(e: MouseEvent, i: number) {
 		e.stopPropagation();
 		confirming = confirming === i ? null : i;
@@ -81,7 +98,11 @@
 	>
 		<div class="head">
 			<h2>Pages</h2>
-			<span class="hint">Drag a page onto another to swap them. Click one to jump there.</span>
+			<span class="hint"
+				>{touch
+					? 'Tap a page, then another to swap them. Tap the same page twice to jump there.'
+					: 'Drag a page onto another to swap them. Click one to jump there.'}</span
+			>
 		</div>
 
 		<div class="spreads">
@@ -94,6 +115,7 @@
 							class="slot"
 							class:current={isOpen(p.i)}
 							class:dragging={dragFrom === p.i}
+							class:picked={pickedPage === p.i}
 							class:over={over === p.i && dragFrom !== null && dragFrom !== p.i}
 							draggable={confirming === null}
 							role="button"
@@ -117,7 +139,7 @@
 								e.preventDefault();
 								drop(p.i);
 							}}
-							onclick={() => jump(p.i)}
+							onclick={() => tapPage(p.i)}
 							onkeydown={(e) => e.key === 'Enter' && jump(p.i)}
 						>
 							<div class="mini">
@@ -198,7 +220,7 @@
 		flex-direction: column;
 		gap: 0.9rem;
 		padding: 1.75rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -234,7 +256,7 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 0.55rem;
 		padding: 0.4rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.02);
 		border: 1px solid rgba(255, 255, 255, 0.06);
 	}
@@ -254,7 +276,7 @@
 	.slot {
 		position: relative;
 		padding: 0.3rem;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background: rgba(255, 255, 255, 0.03);
 		cursor: grab;
@@ -276,6 +298,10 @@
 	.slot.dragging {
 		opacity: 0.4;
 	}
+	.slot.picked {
+		border-color: #f0c85a;
+		background: rgba(240, 200, 90, 0.16);
+	}
 	.slot.over {
 		border-color: #f0c85a;
 		background: rgba(240, 200, 90, 0.16);
@@ -296,7 +322,7 @@
 	.mini {
 		position: relative;
 		aspect-ratio: 3 / 4;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		background: linear-gradient(160deg, #0b0c11, #070809);
 		overflow: hidden;
 	}
@@ -314,13 +340,13 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		border-radius: 2px;
+		border-radius: calc(2px * var(--sq, 1));
 	}
 	.blank {
 		display: block;
 		width: 100%;
 		height: 100%;
-		border-radius: 2px;
+		border-radius: calc(2px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.18);
 	}
 
@@ -332,7 +358,7 @@
 		height: 20px;
 		border: 0;
 		border-radius: 50%;
-		background: rgba(0, 0, 0, 0.62);
+		corner-shape: round;		background: rgba(0, 0, 0, 0.62);
 		color: #fff;
 		font-size: 0.62rem;
 		line-height: 1;
@@ -378,7 +404,7 @@
 	}
 	.cbtns button {
 		padding: 0.28rem 0.5rem;
-		border-radius: 7px;
+		border-radius: calc(7px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.16);
 		font-size: 0.66rem;
 		font-weight: 700;
@@ -416,7 +442,7 @@
 		height: 32px;
 		border: 0;
 		border-radius: 50%;
-		font-size: 1.3rem;
+		corner-shape: round;		font-size: 1.3rem;
 		line-height: 1;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.1);

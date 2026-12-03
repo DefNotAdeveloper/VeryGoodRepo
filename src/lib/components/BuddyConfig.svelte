@@ -102,7 +102,7 @@
 		flex-direction: column;
 		gap: 0.8rem;
 		padding: 1.75rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -121,7 +121,7 @@
 		flex: 1;
 		min-width: 0;
 		padding: 0.7rem 2.4rem 0.7rem 0.85rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -139,7 +139,7 @@
 		width: 24px;
 		height: 24px;
 		border: 0;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		cursor: pointer;
@@ -202,7 +202,7 @@
 		height: 20px;
 		border: 0;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.1);
+		corner-shape: round;		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		cursor: pointer;
 		font-size: 0.62rem;
@@ -218,7 +218,7 @@
 		height: 18px;
 		border: 0;
 		border-radius: 50%;
-		background: rgba(255, 255, 255, 0.12);
+		corner-shape: round;		background: rgba(255, 255, 255, 0.12);
 		color: #fff;
 		cursor: pointer;
 		font-size: 0.65rem;
@@ -240,7 +240,7 @@
 		height: 32px;
 		border: 0;
 		border-radius: 50%;
-		font-size: 1.3rem;
+		corner-shape: round;		font-size: 1.3rem;
 		line-height: 1;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.1);

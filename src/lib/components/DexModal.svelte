@@ -387,7 +387,7 @@
 		flex-direction: column;
 		gap: 0.7rem;
 		padding: 1.5rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -458,7 +458,7 @@
 		align-items: flex-start;
 		gap: 0.08rem;
 		padding: 0.32rem 0.7rem;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: #d8d2f0;
@@ -508,7 +508,7 @@
 	.slot {
 		position: relative;
 		padding: 0.3rem 0.2rem 0.25rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.07);
 		background: rgba(255, 255, 255, 0.02);
 		cursor: default;
@@ -641,7 +641,7 @@
 	.backbtn {
 		align-self: flex-start;
 		padding: 0.32rem 0.75rem;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		border: 1px solid rgba(var(--accent-rgb), 0.35);
 		background: rgba(var(--accent-rgb), 0.12);
 		color: #d1f6ef;
@@ -692,7 +692,7 @@
 	}
 	.sw {
 		padding: 0.28rem 0.65rem;
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(255, 255, 255, 0.04);
 		color: #d8d2f0;
@@ -797,7 +797,7 @@
 		align-items: center;
 		gap: 0.2rem;
 		padding: 0.4rem 0.25rem 0.3rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		background: rgba(255, 255, 255, 0.02);
 	}
@@ -860,7 +860,7 @@
 		height: 32px;
 		border: 0;
 		border-radius: 50%;
-		font-size: 1.3rem;
+		corner-shape: round;		font-size: 1.3rem;
 		line-height: 1;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.1);
@@ -868,5 +868,29 @@
 	}
 	.close:hover {
 		background: rgba(255, 255, 255, 0.22);
+	}
+
+	/* Phone: twenty filter chips wrapped into seven rows and left two rows of
+	   Pokémon visible. Each chip group becomes one line that scrolls sideways. */
+	@media (max-width: 700px) {
+		.tabs,
+		.gens {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			margin: 0 -0.2rem;
+			padding: 0 0.2rem;
+		}
+		.tabs::-webkit-scrollbar,
+		.gens::-webkit-scrollbar {
+			display: none;
+		}
+		.tabs > *,
+		.gens > * {
+			flex: none;
+		}
+		.grid {
+			grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+		}
 	}
 </style>

@@ -40,6 +40,35 @@
 		else store.dropOn(side.id, row, col);
 	}
 
+	const touch = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+
+	function place(row: number, col: number) {
+		const p = store.picked;
+		if (!p) return;
+		store.picked = null;
+		store.startDrag(p.id, p.sideId);
+		store.dropOn(side.id, row, col);
+	}
+
+	// With a mouse a click previews the card and dragging moves it. A finger
+	// cannot drag, so the first tap picks the item up, a tap elsewhere puts it
+	// down (swapping if that pocket is taken) and a second tap on it previews.
+	function tapItem(item: PlacedItem) {
+		if (!touch) {
+			if (item.card) store.openPreview(item.card);
+			return;
+		}
+		const p = store.picked;
+		if (!p) {
+			store.picked = { id: item.id, sideId: side.id };
+		} else if (p.id === item.id) {
+			store.picked = null;
+			if (item.card) store.openPreview(item.card);
+		} else {
+			place(item.row, item.col);
+		}
+	}
+
 	function toggleWide(e: MouseEvent, item: PlacedItem) {
 		e.stopPropagation();
 		store.setSpan(side.id, item.id, item.rowSpan, item.colSpan === 1 ? 2 : 1);
@@ -54,6 +83,7 @@
 	}
 	function remove(e: MouseEvent, item: PlacedItem) {
 		e.stopPropagation();
+		if (store.picked?.id === item.id) store.picked = null;
 		store.removeItem(side.id, item.id);
 	}
 </script>
@@ -64,7 +94,9 @@
 		<div
 			class="cell empty"
 			class:hover={hoverKey === cell.row + '-' + cell.col}
+			class:target={!!store.picked}
 			style={pos(cell.row, cell.col)}
+			onclick={() => place(cell.row, cell.col)}
 			ondragover={(e) => {
 				e.preventDefault();
 				hoverKey = cell.row + '-' + cell.col;
@@ -82,6 +114,7 @@
 		<div
 			class="cell item grabbable"
 			class:dragged={store.dragItemId === item.id}
+			class:picked={store.picked?.id === item.id}
 			style={pos(item.row, item.col, item.rowSpan, item.colSpan)}
 			draggable={true}
 			ondragstart={(e) => onDragStart(e, item)}
@@ -97,7 +130,7 @@
 			}}
 		>
 			{#if item.type === 'card' && item.card}
-				<button class="tap" onclick={() => item.card && store.openPreview(item.card)} aria-label={item.card.name}>
+				<button class="tap" onclick={() => tapItem(item)} aria-label={item.card.name}>
 					<Card card={item.card} showHolo={store.holoOn} />
 				</button>
 			{:else if item.type === 'image' && item.imageUrl}
@@ -107,6 +140,7 @@
 					src={item.imageUrl}
 					alt=""
 					draggable="false"
+					onclick={() => tapItem(item)}
 				/>
 			{/if}
 
@@ -131,7 +165,7 @@
 		position: relative;
 		aspect-ratio: 3 / 4;
 		background: var(--b-page, linear-gradient(160deg, #0b0c11, #070809));
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.8);
 	}
 	.cell {
@@ -146,7 +180,7 @@
 		position: absolute;
 		inset: 0.5rem;
 		border: 1px dashed rgba(255, 255, 255, 0.16);
-		border-radius: 8px;
+		border-radius: calc(8px * var(--sq, 1));
 		background: rgba(0, 0, 0, 0.22);
 		transition:
 			border-color 0.15s,
@@ -179,7 +213,7 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 	}
 	.img.flip {
 		transform: scaleX(-1);
@@ -201,7 +235,7 @@
 		width: 24px;
 		height: 24px;
 		border: 0;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		font-size: 0.85rem;
 		line-height: 1;
 		color: #fff;
@@ -217,5 +251,51 @@
 	}
 	.tools .del:hover {
 		background: rgba(180, 40, 60, 0.95);
+	}
+
+	/* the card tilt claims every touch for itself, which made the binder a
+	   dead zone for scrolling; here a vertical swipe scrolls the page again */
+	.tap :global(.card) {
+		touch-action: pan-y;
+	}
+
+	/* a pocket that will take the picked-up card */
+	.empty.target::after {
+		border-color: rgba(var(--accent-rgb), 0.6);
+		background: rgba(var(--accent-rgb), 0.08);
+	}
+	.cell.picked {
+		z-index: 4;
+		outline: 2px solid var(--accent);
+		outline-offset: -3px;
+		border-radius: calc(10px * var(--sq, 1));
+	}
+	/* hover sticks to the last thing touched, so on touch the tools follow the
+	   picked item instead, and get a size a finger can hit */
+	@media (hover: none) {
+		.cell.item:hover .tools {
+			opacity: 0;
+			pointer-events: none;
+		}
+		.cell.item.picked .tools {
+			opacity: 1;
+			pointer-events: auto;
+		}
+		.tools button {
+			width: 30px;
+			height: 30px;
+		}
+	}
+	@media (max-width: 700px) {
+		.cell {
+			padding: 0.25rem;
+		}
+		.empty::after {
+			inset: 0.25rem;
+		}
+		.tools {
+			top: 0.4rem;
+			right: 0.4rem;
+		}
 	}
 </style>

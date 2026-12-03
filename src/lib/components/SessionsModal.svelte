@@ -115,7 +115,7 @@
 		flex-direction: column;
 		gap: 0.7rem;
 		padding: 1.75rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -146,7 +146,7 @@
 		flex: 1;
 		min-width: 0;
 		padding: 0.55rem 2.1rem 0.55rem 0.65rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.14);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -164,7 +164,7 @@
 		width: 22px;
 		height: 22px;
 		border: 0;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.1);
 		color: #fff;
 		cursor: pointer;
@@ -178,7 +178,7 @@
 		flex: none;
 		padding: 0.55rem 0.9rem;
 		border: 0;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		background: var(--accent);
 		color: var(--on-accent);
 		font-weight: 600;
@@ -224,7 +224,7 @@
 		gap: 0.6rem;
 		padding: 0.5rem 0.7rem;
 		border: 1px solid rgba(255, 255, 255, 0.1);
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.03);
 		color: #ece9f7;
 		cursor: pointer;
@@ -249,7 +249,7 @@
 		flex: none;
 		width: 32px;
 		border: 0;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		background: rgba(255, 255, 255, 0.06);
 		color: #fff;
 		cursor: pointer;
@@ -266,7 +266,7 @@
 		height: 32px;
 		border: 0;
 		border-radius: 50%;
-		font-size: 1.3rem;
+		corner-shape: round;		font-size: 1.3rem;
 		line-height: 1;
 		color: #fff;
 		background: rgba(255, 255, 255, 0.1);

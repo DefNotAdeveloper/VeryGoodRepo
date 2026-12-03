@@ -39,6 +39,9 @@ class BinderStore {
 	dragItemId: string | null = null;
 	dragFromSideId: string | null = null;
 	searchDrag = $state<PokemonCard | null>(null);
+	// touch screens cannot drag, so a card is picked up with one tap and put
+	// down with the next; reactive because the page highlights it
+	picked = $state<{ id: string; sideId: string } | null>(null);
 
 	constructor() {
 		this.ensureMinPages();

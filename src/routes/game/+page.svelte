@@ -346,7 +346,7 @@
 		text-decoration: none;
 		font-size: 0.9rem;
 		padding: 0.35rem 0.75rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(var(--accent-rgb), 0.35);
 		background: rgba(var(--accent-rgb), 0.12);
 	}
@@ -461,7 +461,7 @@
 	}
 	kbd {
 		padding: 0.05rem 0.35rem;
-		border-radius: 5px;
+		border-radius: calc(5px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.25);
 		background: rgba(0, 0, 0, 0.35);
 		font-family: inherit;
@@ -494,7 +494,7 @@
 		width: 15px;
 		height: 15px;
 		border-radius: 50%;
-		background: #fff;
+		corner-shape: round;		background: #fff;
 		transition: transform 0.18s;
 	}
 	.spacebtn.on .knob {
@@ -511,7 +511,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		padding: 2.4rem 3.4rem;
-		border-radius: 22px;
+		border-radius: calc(22px * var(--sq, 1));
 		border: 1px solid rgba(var(--accent-rgb), 0.35);
 		background:
 			radial-gradient(120% 90% at 50% 0%, rgba(var(--accent-rgb), 0.16), transparent 65%),
@@ -534,7 +534,7 @@
 		width: 104px;
 		height: 104px;
 		border-radius: 50%;
-		background: linear-gradient(#e0574f 0 46%, #111 46% 54%, #fff 54% 100%), #fff;
+		corner-shape: round;		background: linear-gradient(#e0574f 0 46%, #111 46% 54%, #fff 54% 100%), #fff;
 		box-shadow:
 			inset 0 0 0 3px #111,
 			0 10px 26px rgba(0, 0, 0, 0.5);
@@ -549,7 +549,7 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		transform: translate(-50%, -50%);
+		corner-shape: round;		transform: translate(-50%, -50%);
 		background: #fff;
 		box-shadow: inset 0 0 0 3px #111;
 	}
@@ -684,7 +684,7 @@
 		width: clamp(160px, min(20.5vw, 35dvh), 262px);
 		aspect-ratio: 7 / 10;
 		padding: 0;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: linear-gradient(160deg, #22232c, #14151b);
 		display: flex;
@@ -839,7 +839,7 @@
 	/* every badge uses its own colour, so classes never fight the finish glow */
 	.tag {
 		padding: 0.16rem 0.5rem;
-		border-radius: 6px;
+		border-radius: calc(6px * var(--sq, 1));
 		font-size: clamp(0.62rem, 1.15vh, 0.72rem);
 		font-weight: 800;
 		letter-spacing: 0.03em;
@@ -905,7 +905,7 @@
 		top: 0.5rem;
 		z-index: 3;
 		padding: 0.16rem 0.5rem;
-		border-radius: 7px;
+		border-radius: calc(7px * var(--sq, 1));
 		font-size: clamp(0.6rem, 1.1vh, 0.7rem);
 		font-weight: 800;
 		letter-spacing: 0.04em;
@@ -931,7 +931,7 @@
 	.again {
 		padding: 0.7rem 1.6rem;
 		border: 0;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		background: var(--accent);
 		color: var(--on-accent);
 		font-size: 0.95rem;
@@ -941,7 +941,7 @@
 	}
 	.ghost {
 		padding: 0.7rem 1.2rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.16);
 		background: rgba(255, 255, 255, 0.06);
 		color: #ece9f7;
@@ -1024,7 +1024,7 @@
 		position: absolute;
 		inset: -26%;
 		border-radius: 50%;
-		background: radial-gradient(
+		corner-shape: round;		background: radial-gradient(
 			closest-side,
 			rgba(255, 138, 224, 0.4),
 			rgba(240, 200, 90, 0.18) 55%,
@@ -1049,7 +1049,7 @@
 	.wow-ring {
 		position: absolute;
 		inset: 0;
-		border-radius: 18px;
+		border-radius: calc(18px * var(--sq, 1));
 		border: 2px solid rgba(255, 138, 224, 0.95);
 		box-shadow: 0 0 26px rgba(255, 138, 224, 0.75);
 		animation: wowring 1.5s ease-out forwards;

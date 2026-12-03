@@ -130,7 +130,7 @@
 		position: absolute;
 		inset: 18%;
 		border-radius: 50%;
-		background: radial-gradient(closest-side, var(--glow), transparent 72%);
+		corner-shape: round;		background: radial-gradient(closest-side, var(--glow), transparent 72%);
 		opacity: 0.25;
 		filter: blur(8px);
 		pointer-events: none;
@@ -171,7 +171,7 @@
 		position: absolute;
 		inset: -6%;
 		border-radius: 50%;
-		border: 2px solid rgba(240, 200, 90, 0.9);
+		corner-shape: round;		border: 2px solid rgba(240, 200, 90, 0.9);
 		box-shadow: 0 0 18px rgba(240, 200, 90, 0.75);
 		animation: shinyring 1.1s ease-out infinite;
 		pointer-events: none;

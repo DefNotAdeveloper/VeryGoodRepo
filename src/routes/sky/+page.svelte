@@ -288,7 +288,7 @@
 	.back {
 		display: inline-block;
 		padding: 0.4rem 0.75rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.12);
 		background: rgba(255, 255, 255, 0.04);
 		color: #cfc9ea;
@@ -316,7 +316,7 @@
 		align-items: center;
 		gap: 0.7rem;
 		padding: 0.75rem 1rem;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		border: 1px solid rgba(255, 160, 70, 0.5);
 		background: rgba(255, 140, 40, 0.14);
 	}
@@ -347,7 +347,7 @@
 	.card {
 		min-width: 0;
 		padding: 1.05rem 1.15rem 1.15rem;
-		border-radius: 18px;
+		border-radius: calc(18px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		background:
 			radial-gradient(120% 80% at 0% 0%, rgba(140, 110, 240, 0.13), transparent 60%),
@@ -365,7 +365,7 @@
 	}
 	.shot {
 		width: 100%;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		display: block;
 		background: rgba(255, 255, 255, 0.04);
 	}
@@ -400,7 +400,7 @@
 		transform: translateY(-50%);
 		width: 2px;
 		height: 0.72rem;
-		border-radius: 2px;
+		border-radius: calc(2px * var(--sq, 1));
 		background: linear-gradient(180deg, #ffc98a, #b98cff);
 	}
 	.pill {
@@ -463,7 +463,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		padding: 0.4rem 0.5rem;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		font-size: 0.85rem;
 		opacity: 0.45;
 	}
@@ -509,7 +509,7 @@
 		height: 2.6rem;
 		display: grid;
 		place-items: center;
-		border-radius: 12px;
+		border-radius: calc(12px * var(--sq, 1));
 		font-size: 1.3rem;
 		font-weight: 700;
 		background: rgba(255, 255, 255, 0.06);
@@ -562,7 +562,7 @@
 		gap: 0.6rem;
 		align-items: center;
 		padding: 0.4rem 0.5rem;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		font-size: 0.85rem;
 		opacity: 0.55;
 	}
@@ -583,7 +583,7 @@
 		gap: 0.7rem;
 		align-items: center;
 		padding: 0.4rem 0.5rem;
-		border-radius: 9px;
+		border-radius: calc(9px * var(--sq, 1));
 		font-size: 0.82rem;
 		background: rgba(255, 255, 255, 0.03);
 		font-variant-numeric: tabular-nums;
@@ -620,7 +620,7 @@
 	}
 	.apodpic img {
 		width: 100%;
-		border-radius: 14px;
+		border-radius: calc(14px * var(--sq, 1));
 		display: block;
 	}
 	.apodtext strong {

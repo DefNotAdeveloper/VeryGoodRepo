@@ -26,7 +26,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 50%;
-	}
+		corner-shape: round;	}
 
 	.halo {
 		background: radial-gradient(
@@ -47,7 +47,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: 50%;
-	}
+		corner-shape: round;	}
 
 	.arms {
 		background: conic-gradient(

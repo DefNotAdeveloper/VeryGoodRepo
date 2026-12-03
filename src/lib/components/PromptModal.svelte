@@ -69,7 +69,7 @@
 		flex-direction: column;
 		gap: 1rem;
 		padding: 1.75rem;
-		border-radius: 16px;
+		border-radius: calc(16px * var(--sq, 1));
 		background: linear-gradient(150deg, #23242e, #16171d);
 		border: 1px solid rgba(255, 255, 255, 0.09);
 		box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6);
@@ -82,7 +82,7 @@
 	}
 	.dialog input {
 		padding: 0.7rem 0.85rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 1px solid rgba(255, 255, 255, 0.15);
 		background: rgba(0, 0, 0, 0.25);
 		color: #fff;
@@ -99,7 +99,7 @@
 	}
 	.actions button {
 		padding: 0.6rem 1.1rem;
-		border-radius: 10px;
+		border-radius: calc(10px * var(--sq, 1));
 		border: 0;
 		font-size: 0.9rem;
 		font-weight: 600;

@@ -63,8 +63,8 @@
 
 	<p class="touchhint">
 		{store.picked
-			? 'Tap a pocket to move it there. Tap the card again to zoom in.'
-			: 'Tap a card to pick it up.'}
+			? 'Now tap the pocket it should go to. Tap it again to cancel.'
+			: 'Tap a card to zoom, move or remove it.'}
 	</p>
 </div>
 

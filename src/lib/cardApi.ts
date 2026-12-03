@@ -1,4 +1,5 @@
 import type { PokemonCard } from './types';
+import { loadFallback, fbSet, fbCard, fbSearch, type FbCard } from './fallback';
 
 // TCGdex: free, no API key, reliable. Name search + full set browsing.
 const API = 'https://api.tcgdex.net/v2/en';
@@ -8,6 +9,8 @@ interface Brief {
 	localId?: string;
 	name: string;
 	image?: string;
+	// set when the picture comes from the fallback file instead of TCGdex
+	fb?: FbCard;
 }
 interface Full extends Brief {
 	rarity?: string;
@@ -33,7 +36,7 @@ export async function listSets(): Promise<CardSet[]> {
 	if (setsCache) return setsCache;
 	if (!setsPromise) {
 		setsPromise = (async () => {
-			const res = await fetch(`${API}/sets`);
+			const [res] = await Promise.all([fetch(`${API}/sets`), loadFallback()]);
 			if (!res.ok) return [];
 			const data: { id: string; name: string; logo?: string; cardCount?: { total?: number } }[] =
 				await res.json();
@@ -42,9 +45,9 @@ export async function listSets(): Promise<CardSet[]> {
 					id: s.id,
 					name: s.name,
 					total: s.cardCount?.total ?? 0,
-					logo: s.logo ? `${s.logo}.webp` : undefined,
+					logo: s.logo ? `${s.logo}.webp` : fbSet(s.id)?.logo,
 					// .../en/<series>/<setId>/logo
-					series: s.logo ? s.logo.split('/').slice(-3, -2)[0] : undefined
+					series: s.logo ? s.logo.split('/').slice(-3, -2)[0] : fbSet(s.id)?.series
 				}))
 				.reverse();
 			setNames = {};
@@ -81,6 +84,8 @@ export function eraLogo(series?: string): string | undefined {
 }
 
 export function setLogo(series?: string, setId?: string): string | undefined {
+	const fb = setId ? fbSet(setId)?.logo : undefined;
+	if (fb) return fb;
 	if (!series || !setId) return undefined;
 	return `https://assets.tcgdex.net/en/${series}/${setId}/logo.png`;
 }
@@ -97,6 +102,17 @@ function parts(c: Brief): { setId: string; series: string } {
 
 // search results use a small low-res thumbnail (fast); full res is fetched on add via getCard
 function toCard(c: Brief): PokemonCard {
+	if (c.fb) {
+		return {
+			id: c.id,
+			name: c.name,
+			number: c.fb.number,
+			set: setNames[c.fb.setId],
+			setId: c.fb.setId,
+			series: seriesOf(c.fb.setId),
+			image: c.fb.small
+		};
+	}
 	const { setId, series } = parts(c);
 	return {
 		id: c.id,
@@ -109,11 +125,28 @@ function toCard(c: Brief): PokemonCard {
 	};
 }
 
+function seriesOf(setId: string): string {
+	return (setsCache ?? []).find((s) => s.id === setId)?.series ?? '';
+}
+
+function fromFb(c: FbCard): Brief {
+	return { id: c.id, localId: c.number, name: c.name, fb: c };
+}
+
 async function cardsOfSet(setId: string): Promise<Brief[]> {
-	const res = await fetch(`${API}/sets/${encodeURIComponent(setId)}`);
-	if (!res.ok) return [];
-	const set = await res.json();
-	return (set.cards ?? []).filter((c: Brief) => c.image);
+	await loadFallback();
+	const extra = (fbSet(setId)?.cards ?? []).map(fromFb);
+	let own: Brief[] = [];
+	try {
+		const res = await fetch(`${API}/sets/${encodeURIComponent(setId)}`);
+		if (res.ok) own = ((await res.json()).cards ?? []).filter((c: Brief) => c.image);
+	} catch {
+		/* the fallback cards are still worth showing */
+	}
+	if (!extra.length) return own;
+	const seen = new Set(own.map((c) => c.id));
+	const all = [...own, ...extra.filter((c) => !seen.has(c.id))];
+	return all.sort((a, b) => (a.localId ?? '').localeCompare(b.localId ?? '', undefined, { numeric: true }));
 }
 
 // search by name (global) and/or set. Cards without an image are skipped
@@ -146,8 +179,9 @@ export async function searchCards(opts: { name?: string; setId?: string }): Prom
 
 	const seen = new Set<string>();
 	const out: PokemonCard[] = [];
-	for (const c of [...byName, ...bySet]) {
-		if (!c.image || seen.has(c.id)) continue;
+	// bySet first, so a card that exists in both keeps its fallback picture
+	for (const c of [...bySet, ...byName, ...fbSearch(name).map(fromFb)]) {
+		if ((!c.image && !c.fb) || seen.has(c.id)) continue;
 		seen.add(c.id);
 		out.push(toCard(c));
 	}
@@ -156,9 +190,28 @@ export async function searchCards(opts: { name?: string; setId?: string }): Prom
 
 // full card (rarity + set) to enrich a card on add, so the holo effect works
 export async function getCard(id: string): Promise<PokemonCard | null> {
-	const res = await fetch(`${API}/cards/${encodeURIComponent(id)}`);
-	if (!res.ok) return null;
-	const c: Full = await res.json();
+	await loadFallback();
+	const fb = fbCard(id);
+	let c: Full | null = null;
+	try {
+		const res = await fetch(`${API}/cards/${encodeURIComponent(id)}`);
+		if (res.ok) c = await res.json();
+	} catch {
+		/* fall through to the fallback card, if there is one */
+	}
+	if (fb && !c?.image) {
+		return {
+			id,
+			name: c?.name ?? fb.name,
+			rarity: c?.rarity && c.rarity !== 'None' ? c.rarity : fb.rarity,
+			set: c?.set?.name ?? setNames[fb.setId],
+			setId: fb.setId,
+			series: seriesOf(fb.setId),
+			number: fb.number,
+			image: fb.large
+		};
+	}
+	if (!c) return null;
 	const { setId, series } = parts(c);
 	return {
 		id: c.id,

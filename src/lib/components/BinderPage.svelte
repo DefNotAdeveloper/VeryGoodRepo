@@ -50,22 +50,23 @@
 		store.dropOn(side.id, row, col);
 	}
 
-	// With a mouse a click previews the card and dragging moves it. A finger
-	// cannot drag, so the first tap picks the item up, a tap elsewhere puts it
-	// down (swapping if that pocket is taken) and a second tap on it previews.
+	// One tap always does the obvious thing: a card opens its preview, exactly
+	// as a click does. A finger cannot drag, so on touch that preview carries
+	// Move and Remove; Move picks the card up and the next tap on a pocket puts
+	// it down (swapping if the pocket is taken). Uploaded images have no
+	// preview, so a tap picks them up directly and shows their tools.
 	function tapItem(item: PlacedItem) {
-		if (!touch) {
-			if (item.card) store.openPreview(item.card);
+		const p = store.picked;
+		if (touch && p) {
+			if (p.id === item.id) store.picked = null;
+			else place(item.row, item.col);
 			return;
 		}
-		const p = store.picked;
-		if (!p) {
+		if (item.card) {
+			store.openPreview(item.card);
+			if (touch) store.previewItem = { id: item.id, sideId: side.id };
+		} else if (touch) {
 			store.picked = { id: item.id, sideId: side.id };
-		} else if (p.id === item.id) {
-			store.picked = null;
-			if (item.card) store.openPreview(item.card);
-		} else {
-			place(item.row, item.col);
 		}
 	}
 

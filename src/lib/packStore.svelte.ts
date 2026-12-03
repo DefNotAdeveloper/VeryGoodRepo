@@ -1,8 +1,16 @@
+import { loadFallback, fbSet, type FbCard } from './fallback';
 import { buildPack, modelFor, tierFor, configFor, type ModelKey, type OpenedPack, type PoolCard } from './packs';
 
 const API = 'https://api.tcgdex.net/v2/en';
-const LS = 'packpool:';
-const LS_INDEX = 'packpool:index';
+// "2": pools cached before the fallback file existed are missing its cards
+const LS = 'packpool3:';
+const LS_INDEX = 'packpool3:index';
+
+try {
+	for (const k of Object.keys(localStorage)) if (k.startsWith('packpool:') || k.startsWith('packpool2:')) localStorage.removeItem(k);
+} catch {
+	/* no storage, nothing to clean */
+}
 const KEEP = 6; // how many set pools stay cached
 const CONC = 14;
 
@@ -81,7 +89,10 @@ class PackStore {
 		this.pack = null;
 		this.error = '';
 
-		const cached = readCache(setId);
+		let cached = readCache(setId);
+		// a Pocket set cached before its id was recognised carries the wrong
+		// model and the tiers that came out of it, so it is fetched again
+		if (cached && modelFor(setId) === 'pocket' && cached.model !== 'pocket') cached = null;
 		if (cached?.cards?.length) {
 			this.model = cached.model;
 			this.pool = cached.cards;
@@ -95,17 +106,27 @@ class PackStore {
 		this.done = 0;
 		this.total = 0;
 		try {
-			const head = await fetch(`${API}/sets/${encodeURIComponent(setId)}`);
+			const [head] = await Promise.all([fetch(`${API}/sets/${encodeURIComponent(setId)}`), loadFallback()]);
+			const fb = fbSet(setId);
 			if (!head.ok) throw new Error('set ' + head.status);
 			const set = await head.json();
 			const model = modelFor(setId, set.releaseDate);
 			this.model = model;
 			// webp is three to five times smaller than the png for the same logo
-			this.logo = set.logo ? `${set.logo}.webp` : '';
+			this.logo = set.logo ? `${set.logo}.webp` : (fb?.logo ?? '');
 			this.series = set.serie?.id ?? '';
 			this.symbol = set.symbol ? `${set.symbol}.webp` : '';
 
-			const ids: string[] = (set.cards ?? []).filter((c: { image?: string }) => c.image).map((c: { id: string }) => c.id);
+			// TCGdex cards that have art, plus the ones whose art comes from the
+			// fallback file. Those still go through TCGdex for rarity, variants and
+			// price when it knows the card at all.
+			const known = new Set<string>((set.cards ?? []).map((c: { id: string }) => c.id));
+			const extra = new Map<string, FbCard>();
+			for (const c of fb?.cards ?? []) extra.set(c.id, c);
+			const ids: string[] = (set.cards ?? [])
+				.filter((c: { id: string; image?: string }) => c.image || extra.has(c.id))
+				.map((c: { id: string }) => c.id);
+			for (const c of extra.values()) if (!known.has(c.id)) ids.push(c.id);
 			this.total = ids.length;
 
 			const out: PoolCard[] = [];
@@ -114,10 +135,19 @@ class PackStore {
 				while (i < ids.length) {
 					const k = i++;
 					try {
-						const r = await fetch(`${API}/cards/${ids[k]}`);
-						if (r.ok) {
-							const c = await r.json();
-							if (c.image) {
+						// a card TCGdex has never heard of is built from the fallback alone
+						const f = extra.get(ids[k]);
+						const r = known.has(ids[k]) ? await fetch(`${API}/cards/${ids[k]}`) : null;
+						const c = r?.ok
+							? await r.json()
+							: f
+								? { id: f.id, name: f.name, localId: f.number, variants: { normal: true } }
+								: null;
+						const image = c?.image ? `${c.image}/low.webp` : f?.small;
+						const rarity =
+							c?.rarity && c.rarity !== 'None' ? c.rarity : (f?.rarity ?? c?.rarity ?? 'None');
+						if (c) {
+							if (image) {
 								const variants = {
 									normal: !!c.variants?.normal,
 									reverse: !!c.variants?.reverse,
@@ -145,9 +175,9 @@ class PackStore {
 									set: set.name,
 									setId,
 									series: set.serie?.id,
-									image: `${c.image}/low.webp`,
-									rarity: c.rarity ?? 'None',
-									tier: tierFor(c.rarity, variants, model),
+									image,
+									rarity,
+									tier: tierFor(rarity, variants, model),
 									variants,
 									price,
 									priceUnit: cm?.unit ?? 'EUR'

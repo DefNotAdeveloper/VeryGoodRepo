@@ -5,7 +5,18 @@
 	import { eraLogo, setLogo } from '$lib/cardApi';
 	import Card from './Card.svelte';
 
-	let { card, onClose }: { card: PokemonCard; onClose: () => void } = $props();
+	let {
+		card,
+		onClose,
+		onMove,
+		onRemove
+	}: {
+		card: PokemonCard;
+		onClose: () => void;
+		// only passed on touch, where the binder has no drag and no hover tools
+		onMove?: () => void;
+		onRemove?: () => void;
+	} = $props();
 
 	let holoOn = $state(true);
 
@@ -69,7 +80,11 @@
 				{/if}
 			</div>
 
-			<button class="holo-btn" class:on={holoOn} onclick={() => (holoOn = !holoOn)}>✨ Holo</button>
+			<div class="acts">
+				<button class="holo-btn" class:on={holoOn} onclick={() => (holoOn = !holoOn)}>✨ Holo</button>
+				{#if onMove}<button class="holo-btn" onclick={onMove}>↔ Move</button>{/if}
+				{#if onRemove}<button class="holo-btn danger" onclick={onRemove}>✕ Remove</button>{/if}
+			</div>
 		</div>
 
 		<button class="close" onclick={onClose} aria-label="Close">×</button>
@@ -166,6 +181,16 @@
 	}
 	.holo-btn:hover {
 		border-color: var(--accent);
+	}
+	.acts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+	}
+	.holo-btn.danger {
+		border-color: rgba(230, 90, 110, 0.5);
+		color: #ffb3bf;
 	}
 	.holo-btn.on {
 		background: rgba(var(--accent-rgb), 0.18);

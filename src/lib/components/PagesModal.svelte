@@ -2,6 +2,7 @@
 	import { fade, scale } from 'svelte/transition';
 	import { store, MIN_PAGES } from '$lib/binderStore.svelte';
 	import type { BinderSide, PlacedItem } from '$lib/types';
+	import { smallImage } from '$lib/fallback';
 
 	let { onClose }: { onClose: () => void } = $props();
 
@@ -24,7 +25,7 @@
 	// binder cards hold the full ~900kB image; previews swap it for the small one
 	function thumb(item: PlacedItem): string | undefined {
 		const url = item.type === 'card' ? item.card?.image : item.imageUrl;
-		return url?.replace('/high.png', '/low.webp');
+		return url ? smallImage(url) : undefined;
 	}
 
 	// same geometry as a real page: each pocket is a third in both axes
@@ -48,21 +49,21 @@
 		onClose();
 	}
 
-	// A finger cannot drag a page onto another. On touch the first tap picks a
-	// page, a tap on a different one swaps the two, a second tap on the same
-	// one jumps there as a click does with a mouse.
+	// A finger cannot drag a page onto another, so on touch every page gets a
+	// swap button: press it, then tap the page to trade places with. A plain
+	// tap still jumps to the page, same as a click.
 	const touch = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
 	let pickedPage = $state<number | null>(null);
 
 	function tapPage(i: number) {
-		if (!touch) return jump(i);
 		if (confirming !== null) return;
-		if (pickedPage === null) pickedPage = i;
-		else if (pickedPage === i) jump(i);
-		else {
-			store.swapPages(pickedPage, i);
-			pickedPage = null;
-		}
+		if (pickedPage === null) return jump(i);
+		if (pickedPage !== i) store.swapPages(pickedPage, i);
+		pickedPage = null;
+	}
+	function pickPage(e: MouseEvent, i: number) {
+		e.stopPropagation();
+		pickedPage = pickedPage === i ? null : i;
 	}
 
 	function askDelete(e: MouseEvent, i: number) {
@@ -100,7 +101,9 @@
 			<h2>Pages</h2>
 			<span class="hint"
 				>{touch
-					? 'Tap a page, then another to swap them. Tap the same page twice to jump there.'
+					? pickedPage !== null
+						? `Now tap the page to swap page ${pickedPage + 1} with.`
+						: 'Tap a page to jump there. ⇄ swaps it with another.'
 					: 'Drag a page onto another to swap them. Click one to jump there.'}</span
 			>
 		</div>
@@ -173,6 +176,14 @@
 								{/if}
 							</div>
 
+							{#if touch}
+								<button
+									class="mv"
+									class:armed={pickedPage === p.i}
+									onclick={(e) => pickPage(e, p.i)}
+									aria-label="Swap page {p.i + 1} with another">⇄</button
+								>
+							{/if}
 							{#if canDelete}
 								<button
 									class="del"
@@ -450,5 +461,31 @@
 	}
 	.close:hover {
 		background: rgba(255, 255, 255, 0.22);
+	}
+
+	.mv {
+		position: absolute;
+		top: 0.05rem;
+		left: 0.05rem;
+		width: 30px;
+		height: 30px;
+		border: 0;
+		border-radius: calc(8px * var(--sq, 1));
+		background: rgba(20, 12, 40, 0.85);
+		color: #fff;
+		font-size: 0.95rem;
+		line-height: 1;
+	}
+	.mv.armed {
+		background: #f0c85a;
+		color: #2a1d00;
+	}
+	/* no hover on touch, so the delete button cannot wait for one */
+	@media (hover: none) {
+		.del {
+			opacity: 1;
+			width: 30px;
+			height: 30px;
+		}
 	}
 </style>

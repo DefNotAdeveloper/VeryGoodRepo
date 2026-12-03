@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PokemonCard } from '$lib/types';
+	import { smallImage } from '$lib/fallback';
 
 	let {
 		card,
@@ -21,6 +22,19 @@
 	let py = $state(50); // pointer y (%)
 	let active = $state(false);
 	let broken = $state(false);
+	// Some hosts have the thumbnail of a card but not the big scan. When the big
+	// one fails the small one is tried once before giving up on the picture.
+	let retry = $state('');
+	$effect(() => {
+		card.image;
+		retry = '';
+		broken = false;
+	});
+	function failed() {
+		const small = smallImage(card.image);
+		if (!retry && small && small !== card.image) retry = small;
+		else broken = true;
+	}
 
 	// holo shine only for foil-ish rarities (and when not disabled, e.g. plain-tilt preview)
 	const isHolo = $derived(
@@ -63,10 +77,10 @@
 		{#if card.image && !broken}
 			<img
 				class="card__art"
-				src={card.image}
+				src={retry || card.image}
 				alt={card.name}
 				draggable="false"
-				onerror={() => (broken = true)}
+				onerror={failed}
 			/>
 		{:else}
 			<div class="card__placeholder">

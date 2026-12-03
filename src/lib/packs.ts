@@ -176,8 +176,10 @@ export const TIER_COLORS = [
 	'#ffe066'
 ];
 
-// TCG Pocket set ids look like A1, A1a, A2b, P-A. Everything else is physical.
-const POCKET = /^(A\d+[a-z]?|P-A)$/;
+// TCG Pocket set ids look like A1, A1a, A2b, B1, B2a, P-A. Everything else is
+// physical. The B series was missing here, so those sets were opened as ten
+// card physical packs with Pocket rarities nobody had weights for.
+const POCKET = /^([AB]\d+[a-z]?|P-[AB])$/;
 
 export function modelFor(setId: string, releaseDate?: string): ModelKey {
 	if (POCKET.test(setId)) return 'pocket';

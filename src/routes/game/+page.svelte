@@ -25,6 +25,22 @@
 	let dexFilter = $state('');
 	let spaceMode = $state(false);
 
+	// "All at once": the pack arrives already turned over. Remembered, because
+	// whoever wants it wants it on every pack.
+	const LS_REVEAL = 'dex_reveal_all';
+	let revealAll = $state(typeof localStorage !== 'undefined' && localStorage.getItem(LS_REVEAL) === '1');
+	function setReveal(on: boolean) {
+		revealAll = on;
+		try {
+			localStorage.setItem(LS_REVEAL, on ? '1' : '0');
+		} catch {
+			/* private mode: the choice just does not survive a reload */
+		}
+	}
+	$effect(() => {
+		if (revealAll && dex.pack.length && !dex.opened.length) dex.flipAll();
+	});
+
 	// header chips double as shortcuts into the dex
 	// only the headline stats live up here; every other collection is one click
 	// away inside the Pokedex, which already lists them all with counts
@@ -189,6 +205,11 @@
 			<span class="hint">5 Pokémon · shiny, shadow, size and alternate forms are rolled</span>
 		</button>
 
+		<div class="rmodes">
+			<button class:on={!revealAll} onclick={() => setReveal(false)}>🂠 One by one</button>
+			<button class:on={revealAll} onclick={() => setReveal(true)}>⚡ All at once</button>
+		</div>
+
 		<div class="pity">
 			{#each PITY_KINDS as k (k)}
 				{@const n = dex.pity[k] ?? 0}
@@ -218,6 +239,9 @@
 	{:else}
 		<p class="prompt" class:haul={dex.allFlipped}>
 			{dex.allFlipped ? haul : 'Tap the cards to reveal them.'}
+			{#if !dex.allFlipped}
+				<button class="revall" onclick={() => dex.flipAll()}>⚡ Reveal all</button>
+			{/if}
 		</p>
 
 		<div class="cards">
@@ -424,6 +448,8 @@
 		height: 100dvh;
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
+		/* without this the column grows to the widest unwrapped row in the header */
+		grid-template-columns: minmax(0, 1fr);
 		overflow: hidden;
 	}
 	.wrap {
@@ -1074,11 +1100,138 @@
 		}
 	}
 
+	/* Phone. The header used to wrap into five rows and eat a third of the
+	   screen: the counters are now one line that scrolls sideways, and Space
+	   mode is gone because there is no keyboard. Five cards sit three and two,
+	   small enough that the whole pack is on screen without scrolling. */
 	@media (max-width: 700px) {
-		.inner,
+		.inner {
+			gap: 0.4rem 0.5rem;
+			padding: 0.4rem 0.7rem;
+			padding-top: calc(0.4rem + env(safe-area-inset-top));
+		}
 		.wrap {
-			padding-left: 1rem;
-			padding-right: 1rem;
+			gap: 0.7rem;
+			padding: 0.8rem 0.7rem;
+		}
+		.chips {
+			order: 5;
+			width: 100%;
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.chips::-webkit-scrollbar {
+			display: none;
+		}
+		.chips > * {
+			flex: none;
+		}
+		.spacebtn {
+			display: none;
+		}
+		.dexbtn {
+			margin-left: auto;
+			padding: 0.4rem 0.8rem;
+			font-size: 0.85rem;
+		}
+		.hright {
+			margin-left: 0;
+		}
+		.cards {
+			gap: 0.5rem;
+		}
+		.card {
+			width: calc((100vw - 1.4rem - 1rem - 2px) / 3);
+			border-radius: calc(10px * var(--sq, 1));
+		}
+		.q {
+			font-size: 1.8rem;
+		}
+		.face {
+			gap: 0.25rem;
+			padding: 0.4rem 0.25rem 0.35rem;
+		}
+		.face img {
+			width: min(64px, 16vw);
+			height: min(64px, 16vw);
+		}
+		.nm {
+			font-size: 0.74rem;
+		}
+		.face small {
+			display: none;
+		}
+		.type {
+			padding: 0.05rem 0.3rem;
+			font-size: 0.5rem;
+		}
+		.tags {
+			padding-top: 0.25rem;
+		}
+		.tag {
+			padding: 0.08rem 0.3rem;
+			font-size: 0.5rem;
+		}
+		.corner {
+			top: 0.25rem;
+			padding: 0.08rem 0.3rem;
+			font-size: 0.5rem;
+		}
+		.corner.left {
+			left: 0.25rem;
+		}
+		.corner.right {
+			right: 0.25rem;
+		}
+	}
+	@media (hover: none) {
+		.spacebtn {
+			display: none;
+		}
+	}
+
+	/* one pill, two halves: how the next pack is turned over */
+	.rmodes {
+		display: flex;
+		gap: 2px;
+		padding: 3px;
+		border-radius: 999px;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		background: rgba(255, 255, 255, 0.04);
+	}
+	.rmodes button {
+		padding: 0.44rem 0.95rem;
+		border: 0;
+		border-radius: 999px;
+		background: none;
+		color: #b9b3d4;
+		font-size: 0.84rem;
+		white-space: nowrap;
+	}
+	.rmodes button.on {
+		background: rgba(var(--accent-rgb), 0.22);
+		color: #d1f6ef;
+		font-weight: 600;
+	}
+	.revall {
+		margin-left: 0.6rem;
+		padding: 0.3rem 0.8rem;
+		border-radius: 999px;
+		border: 1px solid rgba(var(--accent-rgb), 0.5);
+		background: rgba(var(--accent-rgb), 0.16);
+		color: #d1f6ef;
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	@media (max-width: 700px) {
+		.rmodes {
+			width: 100%;
+		}
+		.rmodes button {
+			flex: 1;
+			padding: 0.65rem 0.5rem;
+			font-size: 0.9rem;
 		}
 	}
 </style>

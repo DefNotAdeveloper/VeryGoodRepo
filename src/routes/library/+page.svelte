@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { bigImage } from '$lib/fallback';
 	import { onMount } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
 	import { library, type LibRow } from '$lib/libraryStore.svelte';
@@ -177,7 +178,7 @@
 		});
 	}
 	function big(url?: string): string {
-		return (url ?? '').replace('/low.webp', '/high.png');
+		return bigImage(url);
 	}
 	function asCard(r: LibRow) {
 		return {

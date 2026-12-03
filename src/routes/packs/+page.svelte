@@ -5,9 +5,14 @@
 	import { packs } from '$lib/packStore.svelte';
 	import { TIER_COLORS, TIER_NAMES, raritySymbol, type PackCard } from '$lib/packs';
 	import Card from '$lib/components/Card.svelte';
-	import { loadLook, eraColor, NO_ART, type Look } from '$lib/setLook';
+	import { loadLook, eraColor, NO_ART as BAKED_NO_ART, type Look } from '$lib/setLook';
 	import { library } from '$lib/libraryStore.svelte';
 	import { cloud } from '$lib/cloud.svelte';
+	import { bigImage as bigUrl, noArtSets } from '$lib/fallback';
+
+	// The build script writes the current list into fallback.json; the one baked
+	// into setLook.ts is only what is used if that file fails to load.
+	let NO_ART = $state<Set<string>>(BAKED_NO_ART);
 
 	let sets = $state<CardSet[]>([]);
 	let query = $state('');
@@ -26,6 +31,7 @@
 		// subscription, which would reload the whole collection ten times a pack.
 		library.load();
 		sets = await listSets();
+		NO_ART = noArtSets() ?? BAKED_NO_ART;
 		const saved = localStorage.getItem('packmode');
 		if (saved === 'instant' || saved === 'stack') mode = saved;
 	});
@@ -170,7 +176,7 @@
 	// on a high density screen. high.png is 600x825 but also 350kB, so it is only
 	// used for the card actually being looked at, warmed a step ahead of time.
 	function bigImage(c: PackCard): string {
-		return (c.image ?? '').replace('/low.webp', '/high.png');
+		return bigUrl(c.image);
 	}
 
 	function warm(c?: PackCard) {
@@ -342,7 +348,7 @@
 				</span>
 				<span class="crimp crimp-b"></span>
 			</button>
-			<p class="tap">{phase === 'tearing' ? 'Tearing...' : 'Click to open'}</p>
+			<p class="tap">{phase === 'tearing' ? 'Tearing...' : 'Tap to open'}</p>
 			{#if packs.best}
 				<p class="bestline">
 					Best so far: <b style="color:{TIER_COLORS[packs.best.tier]}">{packs.best.name}</b>
@@ -392,7 +398,7 @@
 
 			<p class="tap">
 				{#if remaining[0]?.asReverse}<b class="revtag">reverse holo</b> ·{/if}
-				Click the card, or press Space
+				Tap the card<span class="kbd">, or press Space</span>
 			</p>
 		</section>
 	{:else}
@@ -1290,6 +1296,127 @@
 		}
 		50% {
 			opacity: 0.5;
+		}
+	}
+
+	@media (hover: none) {
+		.kbd {
+			display: none;
+		}
+	}
+
+	/* Phone. Four nav buttons, the mode switch and five totals wrapped into
+	   five rows and pushed the card below the fold. Every group is now a single
+	   line that scrolls sideways, the set board lies flat, and the card is
+	   sized from the height that is left so the whole of it is visible. */
+	@media (max-width: 700px) {
+		.pagehead {
+			margin-bottom: 0.5rem;
+		}
+		.navrow,
+		.life {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+		}
+		.navrow::-webkit-scrollbar,
+		.life::-webkit-scrollbar {
+			display: none;
+		}
+		.navrow {
+			margin-bottom: 0.5rem;
+		}
+		.navrow > *,
+		.life > * {
+			flex: none;
+			white-space: nowrap;
+		}
+		.life {
+			order: 3;
+			width: 100%;
+			margin-left: 0;
+			justify-content: flex-start;
+		}
+		.board {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			gap: 0.3rem 0.8rem;
+			width: 100%;
+			margin-top: 0.5rem;
+			padding: 0.45rem 0.8rem;
+		}
+		.setline {
+			justify-items: start;
+			text-align: left;
+		}
+		.setline strong {
+			font-size: 1.05rem;
+		}
+		.mid {
+			margin-top: 0.6rem;
+		}
+		.pack {
+			width: min(268px, 72vw, calc((100dvh - 330px) * 63 / 96));
+		}
+		.table {
+			margin-top: 0.4rem;
+			gap: 0.4rem;
+		}
+		.table .tap {
+			margin-top: 2.2rem;
+		}
+		.counter {
+			font-size: 1.05rem;
+		}
+		.slot {
+			width: max(170px, min(300px, 76vw, calc((100dvh - 340px) * 63 / 88)));
+		}
+	}
+
+	/* Phone, part two: the switch is two full-width halves a thumb can hit, the
+	   opened pack is three cards across, and "Open another" rides the bottom
+	   edge instead of waiting under ten cards. */
+	@media (max-width: 700px) {
+		.modes {
+			width: 100%;
+			margin-right: 0;
+		}
+		.modes button {
+			flex: 1;
+			justify-content: center;
+			padding: 0.65rem 0.5rem;
+			font-size: 0.9rem;
+		}
+		.grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 0.35rem;
+		}
+		.meta {
+			padding: 0.25rem 0.3rem 0.3rem;
+		}
+		.meta b {
+			font-size: 0.66rem;
+		}
+		.meta i {
+			font-size: 0.56rem;
+		}
+		.again {
+			position: sticky;
+			bottom: 0;
+			z-index: 5;
+			flex-direction: row-reverse;
+			justify-content: space-between;
+			margin: 0.6rem -0.6rem 0;
+			padding: 0.6rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom));
+			border-top: 1px solid rgba(255, 255, 255, 0.1);
+			background: rgba(10, 8, 22, 0.96);
+		}
+		.again .btn {
+			padding: 0.75rem 1.4rem;
+			font-size: 1rem;
+			font-weight: 700;
 		}
 	}
 </style>

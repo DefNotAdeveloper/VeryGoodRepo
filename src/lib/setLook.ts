@@ -10,19 +10,10 @@ export type Look = { base: string; accent: string; ink: string };
 const cache = new Map<string, Look>();
 const pending = new Map<string, Promise<Look | null>>();
 
-// Sets whose cards carry no image at all, so a pack would come out blank. Baked
-// in from a sweep of every set, which beats making the browser discover it by
-// loading 218 set manifests.
-export const NO_ART = new Set([
-	'2011bw', '2012bw', '2014xy', '2015xy', '2016xy', '2017sm', '2018sm', '2019sm',
-	'2021swsh', '2022swsh', '2023sv', '2024sv', 'B2a', 'bog', 'cel25cc', 'ex5.5',
-	'exu', 'jumbo', 'mee', 'mep', 'mfb', 'miscp', 'rc', 'sm3.5', 'sm7.5', 'sp',
-	'sve', 'swsh10tg', 'swsh11tg', 'swsh12.5gg', 'swsh12tg', 'swsh4.5sv', 'swsh9tg',
-	'tk-bw-e', 'tk-bw-z', 'tk-dp-l', 'tk-dp-m', 'tk-ex-latia', 'tk-ex-latio',
-	'tk-ex-m', 'tk-ex-p', 'tk-hs-g', 'tk-hs-r', 'tk-sm-l', 'tk-sm-r', 'tk-xy-b',
-	'tk-xy-latia', 'tk-xy-latio', 'tk-xy-n', 'tk-xy-p', 'tk-xy-su', 'tk-xy-sy',
-	'tk-xy-w', 'wp', 'xya'
-]);
+// Sets whose cards carry no image at all, so a pack would come out blank. The
+// live list is the "noArt" field of static/fallback.json, rewritten by
+// scripts/build-fallback.py; this copy only serves if that file fails to load.
+export const NO_ART = new Set(['jumbo', 'mfb', 'miscp', 'rc', 'sp', 'wp', 'xya']);
 
 // 61 sets have no logo anywhere, so the era colour is the only thing left
 export const ERA_COLOR: Record<string, string> = {

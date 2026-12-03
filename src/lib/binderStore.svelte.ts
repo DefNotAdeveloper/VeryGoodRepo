@@ -1,3 +1,4 @@
+import { bigImage } from './fallback';
 import type { Binder, BinderSide, PlacedItem, PokemonCard } from './types';
 import { demoBinder } from './mockData';
 import { getCard } from './cardApi';
@@ -42,6 +43,9 @@ class BinderStore {
 	// touch screens cannot drag, so a card is picked up with one tap and put
 	// down with the next; reactive because the page highlights it
 	picked = $state<{ id: string; sideId: string } | null>(null);
+	// which binder item the open preview belongs to, so the preview can offer
+	// Move and Remove on touch; null when the preview came from anywhere else
+	previewItem = $state<{ id: string; sideId: string } | null>(null);
 
 	constructor() {
 		this.ensureMinPages();
@@ -226,6 +230,17 @@ class BinderStore {
 	}
 	closePreview() {
 		this.preview = null;
+		this.previewItem = null;
+	}
+
+	pickPreviewed() {
+		this.picked = this.previewItem;
+		this.closePreview();
+	}
+	removePreviewed() {
+		const p = this.previewItem;
+		this.closePreview();
+		if (p) this.removeItem(p.sideId, p.id);
 	}
 
 	startDrag(itemId: string, sideId: string) {
@@ -239,7 +254,7 @@ class BinderStore {
 
 	// dragging a card from the search panel into a specific pocket
 	startSearchDrag(card: PokemonCard) {
-		const image = card.image ? card.image.replace('/low.webp', '/high.png') : undefined;
+		const image = card.image ? bigImage(card.image) : undefined;
 		this.searchDrag = { ...card, image };
 	}
 	endSearchDrag() {

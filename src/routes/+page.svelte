@@ -234,7 +234,12 @@
 	</div>
 
 	{#if store.preview}
-		<CardPreview card={store.preview} onClose={() => store.closePreview()} />
+		<CardPreview
+			card={store.preview}
+			onClose={() => store.closePreview()}
+			onMove={store.previewItem ? () => store.pickPreviewed() : undefined}
+			onRemove={store.previewItem ? () => store.removePreviewed() : undefined}
+		/>
 	{/if}
 
 	{#if editing}

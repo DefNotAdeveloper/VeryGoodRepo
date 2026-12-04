@@ -4,7 +4,7 @@
 	import { fade, fly } from 'svelte/transition';
 	import { library, type LibRow } from '$lib/libraryStore.svelte';
 	import { cloud } from '$lib/cloud.svelte';
-	import { TIER_COLORS, TIER_NAMES, raritySymbol } from '$lib/packs';
+	import { TIER_COLORS, TIER_NAMES, raritySymbol, rarityLabel } from '$lib/packs';
 	import { eraColor } from '$lib/setLook';
 	import { cachedSet, loadSet, preloadSets, type SetCard } from '$lib/setIndex';
 	import Card from '$lib/components/Card.svelte';
@@ -228,7 +228,7 @@
 			<b>{r.data?.name ?? r.card_id}</b>
 			<i style="color:{TIER_COLORS[r.tier] ?? '#8a83ad'}">
 				<em>{raritySymbol(r.rarity ?? undefined)}</em>
-				{r.reverse ? 'Reverse holo' : (r.rarity ?? '')}
+				{rarityLabel(r.rarity, r.reverse, r.tier)}
 			</i>
 			{#if r.price}<span class="price">{money(r.price, r.price_unit ?? 'EUR')}</span>{/if}
 		</span>
@@ -454,7 +454,7 @@
 						<dt>Rarity</dt>
 						<dd style="color:{TIER_COLORS[picked.tier] ?? '#8a83ad'}">
 							{raritySymbol(picked.rarity ?? undefined)}
-							{picked.reverse ? 'Reverse holo' : (picked.rarity ?? '—')}
+							{rarityLabel(picked.rarity, picked.reverse, picked.tier) || '—'}
 						</dd>
 					</div>
 					<div><dt>Tier</dt><dd>{TIER_NAMES[picked.tier] ?? '—'}</dd></div>

@@ -7,10 +7,14 @@ const API = 'https://api.tcgdex.net/v2/en';
 const LS = 'packpool4:';
 // a new set is filled in over its first days, so a pool is not kept for ever
 const MAX_AGE = 3 * 24 * 60 * 60 * 1000;
-const LS_INDEX = 'packpool3:index';
+const LS_INDEX = LS + 'index';
 
 try {
 	for (const k of Object.keys(localStorage)) if (k.startsWith('packpool:') || k.startsWith('packpool2:') || k.startsWith('packpool3:')) localStorage.removeItem(k);
+	// pools that fell out of the index would otherwise sit in storage for good
+	const kept: string[] = JSON.parse(localStorage.getItem(LS_INDEX) ?? '[]');
+	for (const k of Object.keys(localStorage))
+		if (k.startsWith(LS) && k !== LS_INDEX && !kept.includes(k.slice(LS.length))) localStorage.removeItem(k);
 } catch {
 	/* no storage, nothing to clean */
 }

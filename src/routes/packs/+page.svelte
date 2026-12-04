@@ -3,7 +3,7 @@
 	import { fade, fly, scale } from 'svelte/transition';
 	import { listSets, type CardSet } from '$lib/cardApi';
 	import { packs } from '$lib/packStore.svelte';
-	import { TIER_COLORS, TIER_NAMES, raritySymbol, type PackCard } from '$lib/packs';
+	import { TIER_COLORS, TIER_NAMES, raritySymbol, rarityLabel, type PackCard } from '$lib/packs';
 	import Card from '$lib/components/Card.svelte';
 	import { loadLook, eraColor, NO_ART as BAKED_NO_ART, type Look } from '$lib/setLook';
 	import { library } from '$lib/libraryStore.svelte';
@@ -389,7 +389,7 @@
 						{#if isTop}
 							<span class="tag" style="--c:{TIER_COLORS[c.tier]}">
 								<b>{raritySymbol(c.rarity)}</b>
-								{c.asReverse ? 'Reverse holo' : c.rarity}
+								{rarityLabel(c.rarity, c.asReverse, c.tier)}
 							</span>
 						{/if}
 					</button>
@@ -420,7 +420,7 @@
 							<b>{c.name}</b>
 							<i style="color:{TIER_COLORS[c.tier]}">
 								<em>{raritySymbol(c.rarity)}</em>
-								{c.asReverse ? 'Reverse holo' : c.rarity}
+								{rarityLabel(c.rarity, c.asReverse, c.tier)}
 							</i>
 						</span>
 						{#if c.hit}<span class="corner" style="background:{TIER_COLORS[c.tier]}"></span>{/if}
@@ -454,7 +454,7 @@
 					<strong>{preview.name}</strong>
 					<span style="color:{TIER_COLORS[preview.tier]}">
 						<em>{raritySymbol(preview.rarity)}</em>
-						{preview.asReverse ? 'Reverse holo' : preview.rarity}
+						{rarityLabel(preview.rarity, preview.asReverse, preview.tier)}
 					</span>
 					<span class="dim">#{preview.number} · {preview.set}</span>
 				</div>

@@ -193,6 +193,13 @@ const SYMBOLS: Record<string, string> = {
 	Crown: '♛'
 };
 
+// What to print under a card. "Reverse holo" only ever describes a common,
+// uncommon or rare; a hit keeps its own rarity even if an old pull was saved
+// with the reverse flag.
+export function rarityLabel(rarity: string | null | undefined, reverse: boolean, tier: number): string {
+	return reverse && tier <= 2 ? 'Reverse holo' : (rarity ?? '');
+}
+
 export function raritySymbol(rarity?: string): string {
 	if (!rarity) return '●';
 	const hit = SYMBOLS[rarity];
@@ -427,12 +434,23 @@ export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): Ope
 		// A promo set has only a handful of cards with a reverse print, and once
 		// those are in the pack the slot takes any other card instead of a repeat.
 		const reversible = pool.filter((c) => c.variants.reverse);
-		const reverse = () =>
-			one(reversible.filter((c) => !used.has(c.id))) ?? one(fresh(pool, used));
-		take(reverse(), true);
+		// A set with no reverse prints at all (the 30th set) used to fill these
+		// two slots from the whole pool and call the result a reverse holo, which
+		// handed out its rarest cards far too often and under the wrong label.
+		// Without a reverse print to give, the slot is one more ordinary card.
+		const reverse = () => {
+			const hit = one(reversible.filter((c) => !used.has(c.id)));
+			if (hit) return take(hit, true);
+			for (let t = 0; t <= 6; t++) {
+				const plain = one(pool.filter((c) => c.tier === t && !used.has(c.id)));
+				if (plain) return take(plain);
+			}
+			take(one(pool));
+		};
+		reverse();
 
 		const second = pickWeighted(MODERN_REVERSE2);
-		if (second === '__reverse') take(reverse(), true);
+		if (second === '__reverse') reverse();
 		else take(drawRarity(groups, second, pool, used));
 
 		take(drawRarity(groups, pickWeighted(MODERN_HIT), pool, used));

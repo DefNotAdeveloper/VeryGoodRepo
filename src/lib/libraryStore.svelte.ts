@@ -1,6 +1,6 @@
 import { supabase, hasSupabase } from './supabase';
 import { cloud } from './cloud.svelte';
-import { tierOf, type PackCard } from './packs';
+import { tierOf, rarityLabel, type PackCard } from './packs';
 import { loadRarity, fixRarity } from './rarity';
 
 // Everything ever pulled, one row per card per finish per profile. The counting
@@ -129,9 +129,11 @@ class LibraryStore {
 			this.rows = data
 				.map((r) => {
 					const rarity = fixRarity(r.card_id, r.rarity) ?? null;
-					if (rarity === r.rarity) return r;
-					// an old holo was a hit whatever its label said, so that is kept
-					return { ...r, rarity, tier: Math.max(tierOf(rarity ?? undefined), Math.min(r.tier, 3)) };
+					// The tier is worked out again as well: a pull saved before its
+					// rarity had a tier of its own was stored as a plain rare. An old
+					// holo was a hit whatever its label said, so that much is kept.
+					const tier = Math.max(tierOf(rarity ?? undefined), Math.min(r.tier, 3));
+					return rarity === r.rarity && tier === r.tier ? r : { ...r, rarity, tier };
 				})
 				.sort((a, b) => b.tier - a.tier);
 
@@ -215,7 +217,7 @@ class LibraryStore {
 			p_best_card: {
 				name: best.name,
 				image: best.image,
-				rarity: best.asReverse ? 'Reverse holo' : best.rarity,
+				rarity: rarityLabel(best.rarity, best.asReverse, best.tier),
 				price: best.price ?? null
 			},
 			p_value: Number(value.toFixed(2))

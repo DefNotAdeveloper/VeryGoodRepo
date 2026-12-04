@@ -88,6 +88,27 @@
 			: `--base:#241a4e; --accent:${eraColor(packs.series)}; --ink:${eraColor(packs.series)}`
 	);
 
+	// The wrapper artwork is the chase card of the set. A full art card is all
+	// illustration, a framed one keeps it in a window in the upper half, so the
+	// two are scaled differently; either way only the picture is left showing.
+	// The top rarity is often a gold card, which is a flat sheet of yellow as
+	// wrapper art, so an illustration rare is preferred when the set has one.
+	function artScore(c: { tier: number; rarity?: string }): number {
+		const r = c.rarity ?? '';
+		if (/special illustration/i.test(r)) return c.tier + 10;
+		if (/illustration|gallery|immersive|art rare/i.test(r)) return c.tier + 8;
+		if (/hyper|gold|rainbow/i.test(r)) return c.tier - 3;
+		return c.tier;
+	}
+	let artStyle = $derived.by(() => {
+		let h = packs.pool[0];
+		for (const c of packs.pool) if (c.image && artScore(c) > artScore(h)) h = c;
+		if (!h?.image) return '';
+		const img = h.image.replace(/\/low\.webp$/, '/high.webp');
+		const full = h.tier >= 4;
+		return `--art:url(${img}); --az:${full ? 150 : 215}; --cy:${full ? 30 : 31}; --f0:${full ? 44 : 47}%; --f1:${full ? 56 : 53}%`;
+	});
+
 	// idle -> tearing (the crimp rips off) -> revealing (cards come out)
 	let phase = $state<'idle' | 'tearing' | 'revealing'>('idle');
 	const TEAR_MS = 760; // rip 440ms, then the wrapper is tossed away by 760ms
@@ -318,35 +339,53 @@
 		<section class="mid"><p class="err">Could not load that set: {packs.error}</p></section>
 	{:else if !pack}
 		<section class="mid" in:fade={{ duration: 150 }}>
-			<button
-				class="pack"
-				class:tearing={phase === 'tearing'}
-				style={wrapStyle}
-				onclick={open}
-				disabled={phase !== 'idle'}
-			>
-				<span class="crimp crimp-a"></span>
-				<span class="foil">
-					{#if packs.hero?.image}
-						<span class="art" style="background-image:url({packs.hero.image})"></span>
-					{/if}
-					<span class="tint"></span>
-					<span class="shine"></span>
-					<span class="face">
-						{#if packs.logo}
+			<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+				<filter id="packcrk" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+					<feTurbulence type="fractalNoise" baseFrequency="0.011 0.019" numOctaves="3" seed="7" />
+					<feDiffuseLighting surfaceScale="9" diffuseConstant="1.05" lighting-color="#fff">
+						<feDistantLight azimuth="225" elevation="54" />
+					</feDiffuseLighting>
+				</filter>
+				<clipPath id="packpouch" clipPathUnits="objectBoundingBox">
+					<path
+						d="M.022 0H.978L.984.062C.99.085 1 .1 1 .125V.89C1 .91.99.925.984.94L.978 1H.022L.016.94C.01.925 0 .91 0 .89V.125C0 .1.01.085.016.062Z"
+					/>
+				</clipPath>
+			</svg>
+			{#snippet wrapper(flap: boolean)}
+				<span class="shape" class:flap>
+					<span class="foil">
+						{#if artStyle}
+							<span class="win"><span class="blur"></span><span class="art"></span></span>
+						{/if}
+						<span class="tint"></span>
+						<img class="brand" src="/pokemon-logo.webp" alt="Pokémon Trading Card Game" draggable="false" />
+						<!-- the Base Set logo is the Pokémon logo itself, which is already on top -->
+						{#if packs.logo && packs.setId !== 'base1'}
 							<img class="plogo" src={packs.logo} alt={packs.setName} draggable="false" />
 						{:else}
 							<span class="plabel">{packs.setName}</span>
 						{/if}
+						<span class="pcount"><b>{packs.size}</b> game cards</span>
+						<span class="crk"></span>
+						<span class="shine"></span>
+						<span class="shade"></span>
 					</span>
-					<span class="foot">
-						{#if packs.symbol}
-							<img class="psym" src={packs.symbol} alt="" draggable="false" />
-						{/if}
-						<span class="pcount">{packs.size} cards</span>
-					</span>
+					<span class="crimp crimp-a"></span>
+					<span class="crimp crimp-b"></span>
 				</span>
-				<span class="crimp crimp-b"></span>
+			{/snippet}
+			<button
+				class="pack"
+				class:tearing={phase === 'tearing'}
+				style="{wrapStyle}; {artStyle}"
+				onclick={open}
+				disabled={phase !== 'idle'}
+			>
+				{@render wrapper(false)}
+				<!-- the strip that tears off is a copy of the front cut down to the crimp,
+				     because the print under the crimp belongs to the body -->
+				{#if phase === 'tearing'}{@render wrapper(true)}{/if}
 			</button>
 			<p class="tap">{phase === 'tearing' ? 'Tearing...' : 'Tap to open'}</p>
 			{#if packs.best}
@@ -846,19 +885,23 @@
 		color: #ff9a8a;
 	}
 
-	/* foil wrapper: crimped strip, body, crimped strip. The top one is what tears. */
+	/* Foil wrapper built after a real booster: the print runs to both cut edges,
+	   the seals are only a faint band of pressed ticks over it. Sizes are in cqw
+	   so the whole thing scales with the pack's width. */
 	.pack {
 		position: relative;
 		width: min(268px, 72vw);
 		padding: 0;
 		border: 0;
 		background: transparent;
+		color: inherit;
+		font: inherit;
 		cursor: pointer;
-		display: grid;
-		grid-template-rows: 26px 1fr 18px;
-		aspect-ratio: 63 / 96;
-		filter: drop-shadow(0 22px 46px rgba(0, 0, 0, 0.55));
+		aspect-ratio: 66 / 118;
+		container-type: inline-size;
+		filter: drop-shadow(0 22px 22px rgba(0, 0, 0, 0.55));
 		transition: transform 0.18s;
+		-webkit-tap-highlight-color: transparent;
 	}
 	.pack:hover:not(:disabled) {
 		transform: translateY(-5px) scale(1.02);
@@ -866,29 +909,16 @@
 	.pack:disabled {
 		cursor: default;
 	}
-	.crimp {
-		position: relative;
-		background:
-			repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.38) 0 3px, transparent 3px 7px),
-			linear-gradient(
-				180deg,
-				color-mix(in srgb, var(--accent) 55%, #fff 6%),
-				color-mix(in srgb, var(--base) 80%, #000)
-			);
-	}
-	.crimp-a {
-		border-radius: 9px 9px 2px 2px;
-		box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.45);
-		transform-origin: left bottom;
-	}
-	.crimp-b {
-		border-radius: 2px 2px 9px 9px;
-		box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45);
+	.shape {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-rows: 7% 1fr 6.2%;
+		clip-path: url(#packpouch);
 	}
 	.foil {
+		grid-area: 1 / 1 / -1 / 2;
 		position: relative;
-		display: grid;
-		grid-template-rows: 1fr auto;
 		overflow: hidden;
 		background: linear-gradient(
 			165deg,
@@ -897,79 +927,155 @@
 			color-mix(in srgb, var(--base) 72%, #000)
 		);
 	}
-	/* the chase card of the set stands in for the artwork a real wrapper carries;
-	   blown up and offset so only the illustration area shows, never the frame */
-	.art {
+	.foil > *,
+	.win > * {
 		position: absolute;
+	}
+	.win {
 		inset: 0;
-		background-size: 210%;
-		background-position: 50% 20%;
-		background-repeat: no-repeat;
-		opacity: 0.92;
+		overflow: hidden;
+	}
+	.blur {
+		inset: -14%;
+		background: var(--art) 50% 28% / cover no-repeat;
+		filter: blur(6cqw) saturate(1.3) brightness(0.78);
+	}
+	/* The card is placed by its subject: --cy is where the illustration's centre
+	   sits on the card, 80cqw where that point lands on the wrapper. The mask
+	   fades out the name bar above the picture and the rules text below it. */
+	.art {
+		left: 50%;
+		width: calc(var(--az) * 1cqw);
+		aspect-ratio: 63 / 88;
+		top: calc(80cqw - var(--cy) * var(--az) * 0.01397cqw);
+		transform: translateX(-50%);
+		background: var(--art) center / 100% 100% no-repeat;
+		-webkit-mask-image: linear-gradient(transparent 12.5%, #000 19%, #000 var(--f0), transparent var(--f1));
+		mask-image: linear-gradient(transparent 12.5%, #000 19%, #000 var(--f0), transparent var(--f1));
 	}
 	.tint {
-		position: absolute;
 		inset: 0;
-		background:
-			linear-gradient(
-				180deg,
-				color-mix(in srgb, var(--base) 82%, transparent),
-				color-mix(in srgb, var(--base) 18%, transparent) 40%,
-				color-mix(in srgb, var(--base) 92%, #000)
-			),
-			radial-gradient(70% 40% at 50% 14%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 68%);
+		background: linear-gradient(
+			180deg,
+			rgba(0, 0, 0, 0.3),
+			transparent 22%,
+			transparent 56%,
+			color-mix(in srgb, var(--base) 70%, transparent) 70%,
+			color-mix(in srgb, var(--base) 92%, #000) 86%
+		);
+	}
+	.brand {
+		top: 8.5%;
+		left: 17%;
+		width: 66%;
+		height: 17%;
+		object-fit: contain;
+		filter: drop-shadow(0 0.8cqw 1.4cqw rgba(0, 0, 0, 0.65));
+	}
+	.plogo {
+		top: 63%;
+		left: 7%;
+		width: 86%;
+		height: 19%;
+		object-fit: contain;
+		filter: drop-shadow(0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.75));
+	}
+	.plabel {
+		top: 63%;
+		left: 6%;
+		right: 6%;
+		height: 19%;
+		display: grid;
+		place-items: center;
+		text-align: center;
+		font-size: 10.5cqw;
+		font-weight: 800;
+		font-style: italic;
+		line-height: 0.95;
+		text-transform: uppercase;
+		color: #fff;
+		text-shadow: 0 0.6cqw 2.4cqw rgba(0, 0, 0, 0.85);
+	}
+	.pcount {
+		top: 84.5%;
+		left: 0;
+		right: 0;
+		text-align: center;
+		font-size: 4.5cqw;
+		font-weight: 600;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: rgba(255, 255, 255, 0.9);
+		text-shadow: 0 0.3cqw 1.6cqw rgba(0, 0, 0, 0.8);
+	}
+	.pcount b {
+		margin-right: 0.25em;
+		font-size: 1.5em;
+		font-weight: 800;
+		font-style: italic;
+		letter-spacing: 0;
+		color: var(--accent);
+	}
+	/* crinkle, moving glint and edge shading: what makes it read as filled foil */
+	.crk {
+		inset: 0;
+		filter: url(#packcrk);
+		mix-blend-mode: overlay;
+		opacity: 0.3;
+		pointer-events: none;
 	}
 	.shine {
-		position: absolute;
 		inset: -40% -120%;
-		background: linear-gradient(
-			70deg,
-			transparent 42%,
-			rgba(255, 255, 255, 0.28) 50%,
-			transparent 58%
-		);
+		background: linear-gradient(70deg, transparent 42%, rgba(255, 255, 255, 0.24) 50%, transparent 58%);
 		animation: sweep 3.4s ease-in-out infinite;
 		pointer-events: none;
 	}
-	.face {
+	.shade {
+		inset: 0;
+		pointer-events: none;
+		background:
+			linear-gradient(
+				90deg,
+				rgba(0, 0, 0, 0.5),
+				transparent 6%,
+				rgba(255, 255, 255, 0.14) 12%,
+				transparent 21%,
+				transparent 79%,
+				rgba(255, 255, 255, 0.12) 89%,
+				rgba(0, 0, 0, 0.55)
+			),
+			linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 5%, transparent 94%, rgba(0, 0, 0, 0.6));
+	}
+	.crimp {
+		grid-column: 1;
 		position: relative;
-		display: grid;
-		place-items: center;
-		padding: 1rem 0.8rem 0;
+		z-index: 2;
+		overflow: hidden;
 	}
-	/* percentage max-height against an auto sized row collapses the logo to a
-	   sliver, which is what made it tiny; a fixed cap does not have that problem */
-	.plogo {
-		width: 86%;
-		max-height: 120px;
-		object-fit: contain;
-		filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.7));
+	.crimp-a {
+		grid-row: 1;
+		background: color-mix(in srgb, color-mix(in srgb, var(--base) 80%, #000) 48%, transparent);
 	}
-	.plabel {
-		font-size: 1.15rem;
-		font-weight: 700;
-		text-align: center;
-		text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-		color: #fff;
+	.crimp-b {
+		grid-row: 3;
+		background: color-mix(in srgb, color-mix(in srgb, var(--base) 92%, #000) 48%, transparent);
 	}
-	.foot {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		padding: 0 0 0.9rem;
+	.crimp::after {
+		/* whole pixels: a tick thinner than a pixel smears into moire */
+		--t: max(1px, round(0.24cqw, 1px));
+		--p: max(4px, round(1.625cqw, 1px));
+		content: '';
+		position: absolute;
+		inset: 18% 0 30%;
+		background: repeating-linear-gradient(
+			90deg,
+			rgba(255, 255, 255, 0.26) 0 var(--t),
+			rgba(0, 0, 0, 0.18) var(--t) calc(var(--t) * 2),
+			transparent calc(var(--t) * 2) var(--p)
+		);
 	}
-	.psym {
-		width: 1.15rem;
-		opacity: 0.85;
-	}
-	.pcount {
-		font-size: 0.72rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--ink);
-		text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+	.crimp-b::after {
+		inset: 30% 0 18%;
 	}
 	.setbtn.dead {
 		opacity: 0.34;
@@ -985,11 +1091,13 @@
 
 	/* the rip, then the wrapper itself is tossed to the right and gone, so the
 	   cards are never sharing the screen with an empty husk */
-	.pack.tearing .crimp-a {
+	.pack.tearing .flap {
+		clip-path: inset(0 0 93% 0);
+		transform-origin: 50% 3.5%;
 		animation: rip 0.44s cubic-bezier(0.3, 0.1, 0.2, 1) forwards;
 	}
-	.pack.tearing .foil,
-	.pack.tearing .crimp-b {
+	.pack.tearing .shape:not(.flap) {
+		clip-path: inset(7% 0 0 0);
 		animation: toss 0.46s cubic-bezier(0.4, 0, 0.7, 1) 0.3s forwards;
 	}
 	.pack.tearing {
@@ -1271,11 +1379,11 @@
 			opacity: 1;
 		}
 		35% {
-			transform: translate(4%, -14%) rotate(-7deg);
+			transform: translate(4%, -1%) rotate(-7deg);
 			opacity: 1;
 		}
 		100% {
-			transform: translate(70%, -150%) rotate(38deg);
+			transform: translate(70%, -11%) rotate(38deg);
 			opacity: 0;
 		}
 	}
@@ -1358,7 +1466,7 @@
 			margin-top: 0.6rem;
 		}
 		.pack {
-			width: min(268px, 72vw, calc((100dvh - 330px) * 63 / 96));
+			width: min(268px, 72vw, calc((100dvh - 330px) * 66 / 118));
 		}
 		.table {
 			margin-top: 0.4rem;

@@ -286,10 +286,58 @@ export interface PackConfig {
 	godChance: number;
 }
 
-export function configFor(model: ModelKey): PackConfig {
+// How many cards a real booster of the set holds, where it is not the usual
+// ten. Read off the TCGplayer product text of each booster ("contains 11 cards"
+// and so on). Base Set has no count in its listing and goes with its reprint,
+// Base Set 2. The two 30th sets come out of the same six card booster, and so
+// did Celebrations and its Classic Collection. The nine cards of the EX series
+// are from Bulbapedia's booster pack article, which gives it for the e-Card
+// series "through the entirety of the EX Series".
+const SIZES: Record<string, number> = {
+	base1: 11,
+	base2: 11,
+	base3: 11,
+	base4: 11,
+	base5: 11,
+	gym1: 11,
+	gym2: 11,
+	neo1: 11,
+	neo2: 11,
+	neo3: 11,
+	neo4: 11,
+	lc: 11,
+	ecard1: 9,
+	ecard2: 9,
+	ecard3: 9,
+	ex1: 9,
+	ex2: 9,
+	ex3: 9,
+	ex4: 9,
+	ex5: 9,
+	ex6: 9,
+	ex7: 9,
+	ex8: 9,
+	ex9: 9,
+	ex10: 9,
+	ex11: 9,
+	ex12: 9,
+	ex13: 9,
+	ex14: 9,
+	ex15: 9,
+	ex16: 9,
+	dc1: 7,
+	det1: 4,
+	cel25: 4,
+	cel25cc: 4,
+	'30th': 6,
+	'30th-c': 6
+};
+
+export function configFor(model: ModelKey, setId = ''): PackConfig {
 	if (model === 'pocket') return { model, size: 5, godChance: GOD_CHANCE.pocket };
-	if (model === 'modern') return { model, size: 10, godChance: GOD_CHANCE.modern };
-	return { model, size: 10, godChance: GOD_CHANCE.classic };
+	const size = SIZES[setId] ?? 10;
+	if (model === 'modern') return { model, size, godChance: GOD_CHANCE.modern };
+	return { model, size, godChance: GOD_CHANCE.classic };
 }
 
 function pickWeighted(w: Weights): string {
@@ -406,7 +454,7 @@ function drawTier(pool: PoolCard[], min: number, used: Set<string>): PoolCard | 
 }
 
 export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): OpenedPack {
-	const cfg = configFor(model);
+	const cfg = configFor(model, setId);
 	const groups = byRarity(pool, model);
 	const god = Math.random() < cfg.godChance;
 	const picked: { card: PoolCard; asReverse: boolean }[] = [];
@@ -427,6 +475,19 @@ export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): Ope
 		for (let i = 0; i < 3; i++) take(drawRarity(groups, 'One Diamond', pool, used));
 		take(drawRarity(groups, pickWeighted(POCKET_SLOT4), pool, used));
 		take(drawRarity(groups, pickWeighted(POCKET_SLOT5), pool, used));
+	} else if (model === 'modern' && cfg.size < 10) {
+		// A short pack: ordinary cards, then the same two deciding slots a full
+		// pack ends on. Every 30th Celebration booster holds exactly one Pikachu
+		// rare, so that card has a slot of its own and stays out of the others.
+		const pika = pool.filter((c) => c.rarity === 'Pikachu Rare');
+		const rest = pika.length ? pool.filter((c) => c.rarity !== 'Pikachu Rare') : pool;
+		const g = pika.length ? byRarity(rest, model) : groups;
+		const plain = cfg.size - 2 - (pika.length ? 1 : 0);
+		for (let i = 0; i < plain; i++) take(drawRarity(g, 'Common', rest, used));
+		if (pika.length) take(one(pika));
+		const second = pickWeighted(MODERN_REVERSE2);
+		take(drawRarity(g, second === '__reverse' ? 'Rare' : second, rest, used));
+		take(drawRarity(g, pickWeighted(MODERN_HIT), rest, used));
 	} else if (model === 'modern') {
 		for (let i = 0; i < 4; i++) take(drawRarity(groups, 'Common', pool, used));
 		for (let i = 0; i < 3; i++) take(drawRarity(groups, 'Uncommon', pool, used));
@@ -455,8 +516,21 @@ export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): Ope
 
 		take(drawRarity(groups, pickWeighted(MODERN_HIT), pool, used));
 	} else {
-		for (let i = 0; i < 6; i++) take(drawRarity(groups, 'Common', pool, used));
-		for (let i = 0; i < 3; i++) take(drawRarity(groups, 'Uncommon', pool, used));
+		// One rare, up to three uncommons, commons for the rest: 7/3/1 in an eleven
+		// card Base Set pack. From Legendary Collection on every booster also held
+		// one reverse holo, which is read off the cards themselves: a set whose
+		// cards have reverse prints gets the slot. Nine card packs (e-Card and EX)
+		// made room for it with two uncommons instead of three.
+		const reversible = pool.filter((c) => c.variants.reverse);
+		const rev = reversible.length ? 1 : 0;
+		const unc = rev && cfg.size === 9 ? 2 : Math.max(0, Math.min(3, cfg.size - 1 - rev));
+		for (let i = 0; i < cfg.size - 1 - rev - unc; i++) take(drawRarity(groups, 'Common', pool, used));
+		for (let i = 0; i < unc; i++) take(drawRarity(groups, 'Uncommon', pool, used));
+		if (rev) {
+			const hit = one(reversible.filter((c) => !used.has(c.id)));
+			if (hit) take(hit, true);
+			else take(one(fresh(pool, used)));
+		}
 		// one rare per pack, holo roughly every third pack, which is what people
 		// remember from opening Base Set
 		const holos = pool.filter((c) => c.variants.holo);

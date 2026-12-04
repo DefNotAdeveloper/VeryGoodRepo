@@ -1060,18 +1060,21 @@
 		grid-row: 3;
 		background: color-mix(in srgb, color-mix(in srgb, var(--base) 92%, #000) 48%, transparent);
 	}
+	/* Each tick is a soft ridge, light on one side and dark on the other, with no
+	   hard edge. Hard one pixel lines turned into uneven light and dark bands as
+	   soon as the pack was scaled on hover; a gradient resamples cleanly. */
 	.crimp::after {
-		/* whole pixels: a tick thinner than a pixel smears into moire */
-		--t: max(1px, round(0.24cqw, 1px));
-		--p: max(4px, round(1.625cqw, 1px));
+		--p: 1.7cqw;
 		content: '';
 		position: absolute;
 		inset: 18% 0 30%;
 		background: repeating-linear-gradient(
 			90deg,
-			rgba(255, 255, 255, 0.26) 0 var(--t),
-			rgba(0, 0, 0, 0.18) var(--t) calc(var(--t) * 2),
-			transparent calc(var(--t) * 2) var(--p)
+			transparent 0,
+			rgba(255, 255, 255, 0.3) calc(var(--p) * 0.22),
+			rgba(0, 0, 0, 0.2) calc(var(--p) * 0.5),
+			transparent calc(var(--p) * 0.74),
+			transparent var(--p)
 		);
 	}
 	.crimp-b::after {

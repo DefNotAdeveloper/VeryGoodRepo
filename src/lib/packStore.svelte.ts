@@ -84,7 +84,7 @@ class PackStore {
 	}
 
 	get size(): number {
-		return configFor(this.model).size;
+		return configFor(this.model, this.setId).size;
 	}
 	get progress(): number {
 		return this.total ? Math.round((this.done / this.total) * 100) : 0;

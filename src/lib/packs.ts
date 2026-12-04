@@ -83,12 +83,47 @@ export const TIERS: Record<string, number> = {
 	'Hyper rare': 6,
 	'Mega Hyper Rare': 6,
 	Crown: 6,
-	'Three Star': 6
+	'Three Star': 6,
+
+	// labels from static/rarity.json, finer than what TCGdex files them under
+	'Rare Holo EX': 3,
+	'Rare Holo GX': 3,
+	'Rare BREAK': 3,
+	'Rare Prism Star': 3,
+	'Rare Shining': 4,
+	'Rare Holo Star': 5,
+	'Rainbow Rare': 5,
+	'Shiny rare GX': 5,
+
+	// 30th Celebration and Mega Evolution. Nobody has published pull rates, so
+	// these are placed by what the cards trade for.
+	'Pikachu Rare': 2,
+	'Mega Attack Rare': 5,
+	'Futuristic Rare': 5,
+	'RGB Rare': 6
 };
+
+// A label nobody has mapped yet still has to land somewhere sensible, because
+// every new era invents a few. The words in the name are a far better guess
+// than a flat "rare".
+const GUESS: [RegExp, number][] = [
+	[/hyper|crown|gold|rgb/i, 6],
+	[/special illustration|secret|rainbow|shiny ultra/i, 5],
+	[/illustration|shiny|shining|gallery/i, 4],
+	[/ultra|double|full art|vmax|vstar|\b(v|ex|gx)\b|ace spec|prime|break|legend|radiant|amazing|prism/i, 3],
+	[/uncommon/i, 1],
+	[/common/i, 0]
+];
 
 export function tierOf(rarity?: string): number {
 	if (!rarity) return 0;
-	return TIERS[rarity] ?? 2;
+	const known = TIERS[rarity];
+	if (known !== undefined) return known;
+	// gallery subsets: character art, then full art, then the gold ones
+	const gallery = /^(Trainer|Galarian) Gallery (.+)$/.exec(rarity);
+	if (gallery) return gallery[2] === 'Holo Rare' ? 4 : gallery[2] === 'Secret Rare' ? 6 : 5;
+	for (const [test, tier] of GUESS) if (test.test(rarity)) return tier;
+	return 2;
 }
 
 // Old sets do not name their holos. TCGdex files every Base Set rare as plain
@@ -260,11 +295,65 @@ function pickWeighted(w: Weights): string {
 	return Object.keys(w)[0];
 }
 
-function byRarity(pool: PoolCard[]): Record<string, PoolCard[]> {
+// The weight tables only name the usual rarities, and a card whose rarity is
+// not named there could never be drawn at all: shiny rares in Paldean Fates,
+// the Pikachu and RGB rares of the 30th set, the shiny tiers in Pocket, old
+// cards filed under "None", anything a future set invents. Those are filed with
+// the named rarity of the same tier, so they share its slot. Every tier has a
+// name in every model, which is what guarantees no card is left out.
+const NAMED: Record<ModelKey, Set<string>> = {
+	modern: new Set([
+		'Common',
+		'Uncommon',
+		'Rare',
+		'Double rare',
+		'Ultra Rare',
+		'ACE SPEC Rare',
+		'Hyper rare',
+		'Illustration rare',
+		'Special illustration rare'
+	]),
+	pocket: new Set([
+		'One Diamond',
+		'Two Diamond',
+		'Three Diamond',
+		'Four Diamond',
+		'One Star',
+		'Two Star',
+		'Three Star',
+		'Crown'
+	]),
+	// the classic rare slot goes by tier and holo flag, never by name
+	classic: new Set(['Common', 'Uncommon'])
+};
+const BUCKET: Record<ModelKey, string[]> = {
+	modern: [
+		'Common',
+		'Uncommon',
+		'Rare',
+		'Double rare',
+		'Illustration rare',
+		'Special illustration rare',
+		'Hyper rare'
+	],
+	pocket: [
+		'One Diamond',
+		'Two Diamond',
+		'Three Diamond',
+		'Four Diamond',
+		'One Star',
+		'Two Star',
+		'Three Star'
+	],
+	classic: ['Common', 'Uncommon']
+};
+
+function byRarity(pool: PoolCard[], model: ModelKey): Record<string, PoolCard[]> {
 	const out: Record<string, PoolCard[]> = {};
 	for (const c of pool) {
-		if (!out[c.rarity]) out[c.rarity] = [];
-		out[c.rarity].push(c);
+		const key = NAMED[model].has(c.rarity) ? c.rarity : (BUCKET[model][c.tier] ?? c.rarity);
+		if (!out[key]) out[key] = [];
+		out[key].push(c);
 	}
 	return out;
 }
@@ -282,33 +371,36 @@ function fresh(list: PoolCard[], used: Set<string>): PoolCard[] {
 }
 
 // Falls back down the rarity ladder rather than returning nothing, because
-// plenty of sets do not contain every rarity the weight table mentions.
+// plenty of sets do not contain every rarity the weight table mentions. A tier
+// whose cards are all in the pack already is skipped instead of handing one of
+// them out twice: Crown Zenith has a single secret rare, and two slots landing
+// on it used to put the same Pikachu in the pack twice.
 function drawRarity(
 	groups: Record<string, PoolCard[]>,
 	want: string,
 	pool: PoolCard[],
 	used: Set<string>
 ): PoolCard | null {
-	const exact = one(fresh(groups[want] ?? [], used));
+	const free = (list: PoolCard[]) => one(list.filter((c) => !used.has(c.id)));
+	const exact = free(groups[want] ?? []);
 	if (exact) return exact;
 	const target = tierOf(want);
 	for (let t = target; t >= 0; t--) {
-		const cands = pool.filter((c) => c.tier === t);
-		if (cands.length) return one(fresh(cands, used));
+		const hit = free(pool.filter((c) => c.tier === t));
+		if (hit) return hit;
 	}
-	return one(fresh(pool, used));
+	return free(pool) ?? one(pool);
 }
 
 function drawTier(pool: PoolCard[], min: number, used: Set<string>): PoolCard | null {
 	const cands = pool.filter((c) => c.tier >= min);
-	if (cands.length) return one(fresh(cands, used));
-	const lower = pool.filter((c) => c.tier >= min - 1);
-	return lower.length ? one(fresh(lower, used)) : one(fresh(pool, used));
+	const free = (list: PoolCard[]) => one(list.filter((c) => !used.has(c.id)));
+	return free(cands) ?? free(pool.filter((c) => c.tier >= min - 1)) ?? one(fresh(pool, used));
 }
 
 export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): OpenedPack {
 	const cfg = configFor(model);
-	const groups = byRarity(pool);
+	const groups = byRarity(pool, model);
 	const god = Math.random() < cfg.godChance;
 	const picked: { card: PoolCard; asReverse: boolean }[] = [];
 	const used = new Set<string>();
@@ -332,11 +424,15 @@ export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): Ope
 		for (let i = 0; i < 4; i++) take(drawRarity(groups, 'Common', pool, used));
 		for (let i = 0; i < 3; i++) take(drawRarity(groups, 'Uncommon', pool, used));
 
+		// A promo set has only a handful of cards with a reverse print, and once
+		// those are in the pack the slot takes any other card instead of a repeat.
 		const reversible = pool.filter((c) => c.variants.reverse);
-		take(one(fresh(reversible.length ? reversible : pool, used)), true);
+		const reverse = () =>
+			one(reversible.filter((c) => !used.has(c.id))) ?? one(fresh(pool, used));
+		take(reverse(), true);
 
 		const second = pickWeighted(MODERN_REVERSE2);
-		if (second === '__reverse') take(one(fresh(reversible.length ? reversible : pool, used)), true);
+		if (second === '__reverse') take(reverse(), true);
 		else take(drawRarity(groups, second, pool, used));
 
 		take(drawRarity(groups, pickWeighted(MODERN_HIT), pool, used));
@@ -349,7 +445,7 @@ export function buildPack(pool: PoolCard[], setId: string, model: ModelKey): Ope
 		const plain = pool.filter((c) => !c.variants.holo && c.tier >= 2);
 		const wantHolo = holos.length > 0 && Math.random() < CLASSIC_HOLO_CHANCE;
 		const from = wantHolo ? holos : plain.length ? plain : holos;
-		take(one(fresh(from.length ? from : pool, used)));
+		take(one(from.filter((c) => !used.has(c.id))) ?? one(fresh(pool, used)));
 	}
 
 	const cards: PackCard[] = picked.map((p, i) => ({

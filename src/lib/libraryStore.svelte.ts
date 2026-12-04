@@ -1,6 +1,7 @@
 import { supabase, hasSupabase } from './supabase';
 import { cloud } from './cloud.svelte';
-import type { PackCard } from './packs';
+import { tierOf, type PackCard } from './packs';
+import { loadRarity, fixRarity } from './rarity';
 
 // Everything ever pulled, one row per card per finish per profile. The counting
 // happens in Postgres (record_pull) rather than here, so two tabs opening packs
@@ -105,14 +106,34 @@ class LibraryStore {
 		this.error = '';
 		try {
 			const profile = cloud.profileName || 'Unknown';
-			const { data, error } = await supabase
-				.from('card_library')
-				.select('*')
-				.eq('profile_name', profile)
-				.order('tier', { ascending: false })
-				.order('last_at', { ascending: false });
-			if (error) throw error;
-			this.rows = (data ?? []) as LibRow[];
+			// the API hands back at most 1000 rows per request, and a library grows
+			// past that, so it is read page by page
+			const data: LibRow[] = [];
+			for (let from = 0; ; from += 1000) {
+				const page = await supabase
+					.from('card_library')
+					.select('*')
+					.eq('profile_name', profile)
+					.order('tier', { ascending: false })
+					.order('last_at', { ascending: false })
+					.order('id', { ascending: true })
+					.range(from, from + 999);
+				if (page.error) throw page.error;
+				data.push(...((page.data ?? []) as LibRow[]));
+				if ((page.data ?? []).length < 1000) break;
+			}
+			// A pull keeps the rarity it had the day it was opened, and for a set
+			// that was still being filled in that label can be wrong. The checked
+			// table wins over what was stored; the saved row itself is left alone.
+			await loadRarity();
+			this.rows = data
+				.map((r) => {
+					const rarity = fixRarity(r.card_id, r.rarity) ?? null;
+					if (rarity === r.rarity) return r;
+					// an old holo was a hit whatever its label said, so that is kept
+					return { ...r, rarity, tier: Math.max(tierOf(rarity ?? undefined), Math.min(r.tier, 3)) };
+				})
+				.sort((a, b) => b.tier - a.tier);
 
 			const opens = await supabase
 				.from('pack_opens')

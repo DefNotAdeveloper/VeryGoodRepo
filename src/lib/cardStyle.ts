@@ -40,10 +40,10 @@ export function seriesLabel(series?: string): string {
 // Rarity -> colour. Matched by keyword (most specific first) so the ~40 TCGdex
 // rarity strings, and any new ones, land in a sensible tier.
 const RARITY_TIERS: { test: RegExp; color: string }[] = [
-	{ test: /illustration/i, color: '#ef6fa8' },
+	{ test: /illustration|gallery/i, color: '#ef6fa8' },
 	{ test: /shiny/i, color: '#45cfe0' },
-	{ test: /crown|hyper|secret/i, color: '#e5c145' },
-	{ test: /ultra|full art|vmax|vstar|holo rare v|\bv\b/i, color: '#f0902e' },
+	{ test: /crown|hyper|secret|rainbow|rgb|futuristic/i, color: '#e5c145' },
+	{ test: /ultra|full art|vmax|vstar|holo rare v|\b(v|ex|gx)\b|break|mega attack/i, color: '#f0902e' },
 	{ test: /holo|double rare|legend|prime|lv\.x|radiant|amazing|ace spec|classic|black white/i, color: '#a672e8' },
 	{ test: /star/i, color: '#e5c145' },
 	{ test: /diamond/i, color: '#8fa3b8' },

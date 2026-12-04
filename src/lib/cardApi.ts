@@ -1,5 +1,6 @@
 import type { PokemonCard } from './types';
 import { loadFallback, fbSet, fbCard, fbSearch, type FbCard } from './fallback';
+import { loadRarity, fixRarity } from './rarity';
 
 // TCGdex: free, no API key, reliable. Name search + full set browsing.
 const API = 'https://api.tcgdex.net/v2/en';
@@ -190,7 +191,7 @@ export async function searchCards(opts: { name?: string; setId?: string }): Prom
 
 // full card (rarity + set) to enrich a card on add, so the holo effect works
 export async function getCard(id: string): Promise<PokemonCard | null> {
-	await loadFallback();
+	await Promise.all([loadFallback(), loadRarity()]);
 	const fb = fbCard(id);
 	let c: Full | null = null;
 	try {
@@ -203,7 +204,7 @@ export async function getCard(id: string): Promise<PokemonCard | null> {
 		return {
 			id,
 			name: c?.name ?? fb.name,
-			rarity: c?.rarity && c.rarity !== 'None' ? c.rarity : fb.rarity,
+			rarity: fixRarity(id, c?.rarity && c.rarity !== 'None' ? c.rarity : fb.rarity),
 			set: c?.set?.name ?? setNames[fb.setId],
 			setId: fb.setId,
 			series: seriesOf(fb.setId),
@@ -216,7 +217,7 @@ export async function getCard(id: string): Promise<PokemonCard | null> {
 	return {
 		id: c.id,
 		name: c.name,
-		rarity: c.rarity,
+		rarity: fixRarity(c.id, c.rarity),
 		set: c.set ? c.set.name : undefined,
 		setId,
 		series,

@@ -1,13 +1,16 @@
 import { loadFallback, fbSet, type FbCard } from './fallback';
+import { loadRarity, fixRarity } from './rarity';
 import { buildPack, modelFor, tierFor, configFor, type ModelKey, type OpenedPack, type PoolCard } from './packs';
 
 const API = 'https://api.tcgdex.net/v2/en';
 // "2": pools cached before the fallback file existed are missing its cards
-const LS = 'packpool3:';
+const LS = 'packpool4:';
+// a new set is filled in over its first days, so a pool is not kept for ever
+const MAX_AGE = 3 * 24 * 60 * 60 * 1000;
 const LS_INDEX = 'packpool3:index';
 
 try {
-	for (const k of Object.keys(localStorage)) if (k.startsWith('packpool:') || k.startsWith('packpool2:')) localStorage.removeItem(k);
+	for (const k of Object.keys(localStorage)) if (k.startsWith('packpool:') || k.startsWith('packpool2:') || k.startsWith('packpool3:')) localStorage.removeItem(k);
 } catch {
 	/* no storage, nothing to clean */
 }
@@ -22,7 +25,8 @@ type CachedPool = { at: number; model: ModelKey; cards: PoolCard[]; logo?: strin
 function readCache(setId: string): CachedPool | null {
 	try {
 		const raw = localStorage.getItem(LS + setId);
-		return raw ? (JSON.parse(raw) as CachedPool) : null;
+		const data = raw ? (JSON.parse(raw) as CachedPool) : null;
+		return data && Date.now() - (data.at ?? 0) < MAX_AGE ? data : null;
 	} catch {
 		return null;
 	}
@@ -106,7 +110,7 @@ class PackStore {
 		this.done = 0;
 		this.total = 0;
 		try {
-			const [head] = await Promise.all([fetch(`${API}/sets/${encodeURIComponent(setId)}`), loadFallback()]);
+			const [head] = await Promise.all([fetch(`${API}/sets/${encodeURIComponent(setId)}`), loadFallback(), loadRarity()]);
 			const fb = fbSet(setId);
 			if (!head.ok) throw new Error('set ' + head.status);
 			const set = await head.json();
@@ -145,7 +149,10 @@ class PackStore {
 								: null;
 						const image = c?.image ? `${c.image}/low.webp` : f?.small;
 						const rarity =
-							c?.rarity && c.rarity !== 'None' ? c.rarity : (f?.rarity ?? c?.rarity ?? 'None');
+							fixRarity(
+								ids[k],
+								c?.rarity && c.rarity !== 'None' ? c.rarity : (f?.rarity ?? c?.rarity)
+							) ?? 'None';
 						if (c) {
 							if (image) {
 								const variants = {
